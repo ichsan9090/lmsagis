@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from 'react';
 
+const AGIS_LOGO = 'https://lh3.googleusercontent.com/d/1Xodzo_BFLP1ueNOkb7Uefe3iVGKW924S';
+
 export default function Page() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [tglLahir, setTglLahir] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -22,12 +23,12 @@ export default function Page() {
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, tglLahir })
+        body: JSON.stringify({ username: username.trim(), password })
       });
       const result = await res.json();
       if (result.status === 'success') {
         const user = result.data;
-        user.LogoUrl = result.logo;
+        user.LogoUrl = result.logo || AGIS_LOGO;
         localStorage.setItem('cbt_user', JSON.stringify(user));
         window.location.href = '/index.html';
       } else {
@@ -48,33 +49,29 @@ export default function Page() {
 
       <div style={{ fontFamily: "'Poppins', sans-serif", minHeight: '100vh', backgroundColor: '#ffffff' }} className="d-flex flex-column flex-lg-row">
         
-        {/* PANEL KIRI: INFORMASI LMS & SEKOLAH (Tampilan Penuh) */}
+        {/* PANEL KIRI: BRANDING AGIS PRIMARY SCHOOL */}
         <div className="col-lg-7 d-flex flex-column justify-content-between p-4 p-md-5 text-white position-relative overflow-hidden" 
              style={{ background: 'linear-gradient(135deg, #064e3b 0%, #115e32 100%)' }}>
             
-            {/* Ornamen Latar Belakang (Estetika) */}
             <div className="position-absolute top-0 start-0 w-100 h-100 opacity-25" 
                  style={{ backgroundImage: 'radial-gradient(circle at top right, #d4af37 0%, transparent 40%), radial-gradient(circle at bottom left, #ffffff 0%, transparent 30%)', zIndex: 1 }}></div>
 
             <div className="position-relative" style={{ zIndex: 2 }}>
-                {/* Header Logo & Judul */}
                 <div className="d-flex align-items-center mb-5">
-                    <img src="https://lh3.googleusercontent.com/d/1aWHmp6kNKwTYkwEMqVg34_ofiWRkymFe" alt="Logo KKGMI" className="bg-white rounded-circle p-1 shadow-lg me-3" width="80" height="80" style={{ objectFit: 'contain' }} />
+                    <img src={AGIS_LOGO} alt="Logo AGIS Primary School" className="bg-white rounded-circle p-1 shadow-lg me-3" width="82" height="82" style={{ objectFit: 'contain' }} />
                     <div>
-                        <h4 className="fw-bold mb-0 text-warning" style={{ letterSpacing: '1px' }}>PORTAL LMS & CBT</h4>
-                        <p className="mb-0 fs-6 opacity-75">LMS BELAJAR INOVASI</p>
+                        <h4 className="fw-bold mb-0 text-warning" style={{ letterSpacing: '1px' }}>AGIS PRIMARY SCHOOL</h4>
+                        <p className="mb-0 fs-6 fst-italic opacity-90">To Be a Lifelong Learner</p>
                     </div>
                 </div>
 
-                {/* Deskripsi Utama */}
-                <h1 className="fw-bold mb-4" style={{ fontSize: '3rem', lineHeight: '1.2' }}>
-                    Sistem Belajar Digital <br/><span className="text-warning">LMS BELAJAR INOVASI</span>
+                <h1 className="fw-bold mb-3" style={{ fontSize: '2.8rem', lineHeight: '1.2' }}>
+                    Learning Management System <br/><span className="text-warning">AGIS Primary School</span>
                 </h1>
-                <p className="lead opacity-75 mb-5 w-lg-85" style={{ fontSize: '1.1rem', lineHeight: '1.8' }}>
-                    Platform pendidikan terpadu yang dirancang khusus untuk memfasilitasi proses belajar mengajar secara interaktif, pelaksanaan ujian berbasis komputer yang jujur dan akurat, serta pemantauan rekam jejak akademik peserta didik.
+                <p className="lead opacity-75 mb-5 w-lg-85" style={{ fontSize: '1.05rem', lineHeight: '1.8' }}>
+                    Platform pembelajaran dan evaluasi digital terpadu untuk mendukung semangat <strong>To Be a Lifelong Learner</strong> melalui akses modul interaktif, ujian berbasis komputer yang aman, serta analisis pencapaian belajar secara akurat.
                 </p>
 
-                {/* Grid Fitur & Keunggulan */}
                 <div className="row g-4 mt-2">
                     <div className="col-md-6">
                         <div className="d-flex align-items-start">
@@ -82,8 +79,8 @@ export default function Page() {
                                 <i className="fas fa-book-open fs-5"></i>
                             </div>
                             <div className="ms-3">
-                                <h6 className="fw-bold mb-1">Materi & Modul Digital</h6>
-                                <p className="small opacity-75 mb-0">Akses bahan ajar, video, dan ringkasan kapan saja di mana saja.</p>
+                                <h6 className="fw-bold mb-1">Materi & Tugas Interaktif</h6>
+                                <p className="small opacity-75 mb-0">Akses modul, video, PDF, serta tugas Quizizz, Liveworksheets, dan platform edukasi lainnya.</p>
                             </div>
                         </div>
                     </div>
@@ -93,58 +90,58 @@ export default function Page() {
                                 <i className="fas fa-laptop-code fs-5"></i>
                             </div>
                             <div className="ms-3">
-                                <h6 className="fw-bold mb-1">Computer Based Test (CBT)</h6>
-                                <p className="small opacity-75 mb-0">Sistem ujian online anti-kecurangan dengan evaluasi otomatis.</p>
+                                <h6 className="fw-bold mb-1">CBT Aman & Cache Perangkat</h6>
+                                <p className="small opacity-75 mb-0">Jawaban tersimpan otomatis di perangkat dan terverifikasi masuk ke database saat dikirim.</p>
                             </div>
                         </div>
                     </div>
                     <div className="col-md-6">
                         <div className="d-flex align-items-start">
                             <div className="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style={{ width: '45px', height: '45px' }}>
-                                <i className="fas fa-chart-line fs-5"></i>
+                                <i className="fas fa-pen-nib fs-5"></i>
                             </div>
                             <div className="ms-3">
-                                <h6 className="fw-bold mb-1">Rekap Nilai Real-time</h6>
-                                <p className="small opacity-75 mb-0">Pantau perkembangan akademik dan unduh raport secara langsung.</p>
+                                <h6 className="fw-bold mb-1">Koreksi Uraian & Objektif</h6>
+                                <p className="small opacity-75 mb-0">Penilaian otomatis soal objektif serta koreksi manual transparan untuk soal uraian/essay.</p>
                             </div>
                         </div>
                     </div>
                     <div className="col-md-6">
                         <div className="d-flex align-items-start">
                             <div className="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style={{ width: '45px', height: '45px' }}>
-                                <i className="fas fa-clipboard-user fs-5"></i>
+                                <i className="fas fa-chart-pie fs-5"></i>
                             </div>
                             <div className="ms-3">
-                                <h6 className="fw-bold mb-1">Presensi Terintegrasi</h6>
-                                <p className="small opacity-75 mb-0">Manajemen kehadiran harian yang terhubung dengan laporan akademik.</p>
+                                <h6 className="fw-bold mb-1">Analisis Butir Soal</h6>
+                                <p className="small opacity-75 mb-0">Evaluasi tingkat kesukaran dan kelayakan setiap soal per kelas secara otomatis.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Footer Kiri */}
             <div className="mt-5 mt-lg-auto pt-4 border-top border-light border-opacity-25 position-relative" style={{ zIndex: 2 }}>
-                <p className="small mb-0 opacity-75"><i className="fas fa-shield-alt me-2"></i>Sistem Terenkripsi & Aman | Hak Cipta &copy; {new Date().getFullYear()} LMS BELAJAR INOVASI</p>
+                <p className="small mb-0 opacity-75">
+                    <i className="fas fa-shield-alt me-2"></i>&copy; {new Date().getFullYear()} AGIS Primary School — <em>To Be a Lifelong Learner</em>
+                </p>
             </div>
         </div>
 
         {/* PANEL KANAN: FORM LOGIN */}
         <div className="col-lg-5 d-flex align-items-center justify-content-center p-4 p-md-5 bg-white position-relative">
             <div className="w-100" style={{ maxWidth: '420px' }}>
-                <div className="text-center mb-5">
-                    <h2 className="fw-bold text-dark mb-2">Masuk Akun</h2>
-                    <p className="text-muted">Silakan gunakan identitas yang telah terdaftar di sekolah.</p>
+                <div className="text-center mb-4">
+                    <img src={AGIS_LOGO} alt="AGIS Primary School" className="mb-3 rounded-circle shadow-sm d-lg-none" width="70" height="70" style={{ objectFit: 'contain' }} />
+                    <h2 className="fw-bold text-dark mb-1">Masuk Akun</h2>
+                    <p className="text-muted small">AGIS Primary School — <em>To Be a Lifelong Learner</em></p>
                 </div>
 
                 <form onSubmit={handleLogin}>
-                    {/* Input Username */}
                     <div className="form-floating mb-3">
                         <input type="text" className="form-control bg-light border-0 shadow-sm" placeholder="Username / NISN" style={{ borderRadius: '12px' }} required value={username} onChange={(e) => setUsername(e.target.value)} />
                         <label className="text-muted"><i className="fas fa-user me-2"></i>Username / NISN</label>
                     </div>
                     
-                    {/* Input Password */}
                     <div className="form-floating mb-4 position-relative">
                         <input type={showPassword ? "text" : "password"} className="form-control bg-light border-0 shadow-sm" placeholder="Password" style={{ borderRadius: '12px' }} required value={password} onChange={(e) => setPassword(e.target.value)} />
                         <label className="text-muted"><i className="fas fa-lock me-2"></i>Password</label>
@@ -153,7 +150,6 @@ export default function Page() {
                         </button>
                     </div>
 
-                    {/* Tombol Login */}
                     <button type="submit" disabled={loading} className="btn w-100 py-3 fw-bold shadow text-white" 
                             style={{ background: '#d4af37', borderRadius: '12px', fontSize: '1.1rem', transition: 'all 0.3s' }}>
                         {loading ? (
@@ -164,9 +160,8 @@ export default function Page() {
                     </button>
                 </form>
 
-                {/* Bantuan */}
                 <div className="text-center mt-4">
-                    <p className="small text-muted mb-0">Lupa password atau gagal login? <br/><a href="#" className="text-success fw-bold text-decoration-none">Hubungi Admin Sekolah / Wali Kelas</a></p>
+                    <p className="small text-muted mb-0">Lupa password atau kendala login? <br/><span className="text-success fw-bold">Hubungi Admin / Wali Kelas AGIS Primary School</span></p>
                 </div>
             </div>
         </div>
