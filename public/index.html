@@ -16,57 +16,81 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/7.12.1/polyfill.min.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <style>
-        :root { --primary: #064e3b; --secondary: #d4af37; --accent: #15803d; --bg-body: #f8fafc; }
+        :root {
+            --primary: #153370;
+            --primary-dark: #0e2350;
+            --secondary: #56c2cf;
+            --accent: #1d4ed8;
+            --bg-body: #f4f7fb;
+        }
         body { font-family: 'Poppins', sans-serif; background-color: var(--bg-body); color: #1e293b; overflow-x: hidden; margin: 0; padding: 0; }
         body.exam-mode { overflow: hidden; user-select: none; }
         .hidden { display: none !important; }
         .q-content img, .opt-content img { max-width: 100% !important; height: auto !important; border-radius: 6px; margin: 5px 0; }
+        .text-navy { color: var(--primary) !important; }
+        .bg-navy { background-color: var(--primary) !important; }
+        .btn-navy { background-color: var(--primary); color: #fff; border: none; }
+        .btn-navy:hover { background-color: var(--primary-dark); color: #fff; }
         
-        /* Dashboard & Sidebar Styling */
+        /* Dashboard & Sidebar Styling (Tema Biru AGIS) */
         .wrapper { display: block; width: 100%; min-height: 100vh; position: relative; }
-        #sidebar { width: 265px; background: #064e3b; color: #fff; height: 100vh; position: fixed; z-index: 1050; transition: all 0.3s ease; left: 0; top: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow-y: auto; }
+        #sidebar {
+            width: 265px;
+            background: linear-gradient(180deg, #153370 0%, #0e2350 100%);
+            color: #fff;
+            height: 100vh;
+            position: fixed;
+            z-index: 1050;
+            transition: all 0.3s ease;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 12px rgba(21, 51, 112, 0.18);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
         #sidebar.active { left: -265px; }
         #content { width: calc(100% - 265px); margin-left: 265px; padding: 20px; transition: all 0.3s ease; min-height: 100vh; display: flex; flex-direction: column; }
         #sidebar ul li a { padding: 14px 24px; display: block; color: #e2e8f0; text-decoration: none; border-left: 4px solid transparent; cursor: pointer; transition: 0.2s; font-size: 0.94rem; }
-        #sidebar ul li a:hover { background: rgba(212, 175, 55, 0.12); color: #fff; border-left-color: var(--secondary); }
+        #sidebar ul li a:hover { background: rgba(86, 194, 207, 0.16); color: #fff; border-left-color: var(--secondary); }
         #sidebar ul li a.active {
-            background-color: #0d6efd !important;
+            background-color: #1d4ed8 !important;
             color: #ffffff !important;
-            border-left: 4px solid #ffffff !important;
+            border-left: 4px solid #56c2cf !important;
             border-radius: 0 25px 25px 0;
             margin-right: 15px;
         }
-        #sidebar ul li a.active i { color: #ffffff !important; }
+        #sidebar ul li a.active i { color: #56c2cf !important; }
         
         /* Exam Layout */
-        #view-exam { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; z-index: 9999; background: #f8fafc; overflow: hidden; display: flex; flex-direction: column; }
-        .exam-header { flex-shrink: 0; height: 64px; background: #064e3b; color: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+        #view-exam { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; z-index: 9999; background: var(--bg-body); overflow: hidden; display: flex; flex-direction: column; }
+        .exam-header { flex-shrink: 0; height: 64px; background: linear-gradient(90deg, #153370 0%, #1e40af 100%); color: white; box-shadow: 0 2px 10px rgba(21, 51, 112, 0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 3px solid var(--secondary); }
         .exam-container-split { flex-grow: 1; display: flex; gap: 20px; padding: 20px; overflow: hidden; }
-        .q-main-area { flex: 3; background: white; border-radius: 12px; padding: 25px; display: flex; flex-direction: column; overflow-y: auto; height: 100%; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .q-main-area { flex: 3; background: white; border-radius: 12px; padding: 25px; display: flex; flex-direction: column; overflow-y: auto; height: 100%; border: 1px solid #dbeafe; box-shadow: 0 4px 6px rgba(21, 51, 112, 0.04); }
         #q-slides-container { flex-grow: 1; overflow-y: auto; padding-right: 10px; }
-        .q-nav-area { flex: 1; background: white; border-radius: 12px; padding: 20px; overflow-y: auto; height: 100%; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .q-nav-area { flex: 1; background: white; border-radius: 12px; padding: 20px; overflow-y: auto; height: 100%; border: 1px solid #dbeafe; box-shadow: 0 4px 6px rgba(21, 51, 112, 0.04); }
         
         .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 10px; margin-top: 15px; }
         .q-nav-btn { aspect-ratio: 1; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 15px; }
-        .q-nav-btn.active-q { border: 2px solid var(--secondary); background: #fef9c3; color: #854d0e; }
-        .q-nav-btn.answered { background-color: #0d6efd !important; color: white !important; border-color: #0d6efd !important; }
+        .q-nav-btn.active-q { border: 2px solid var(--secondary); background: #e0f7fa; color: var(--primary); }
+        .q-nav-btn.answered { background-color: var(--primary) !important; color: white !important; border-color: var(--primary) !important; }
         .q-nav-btn.btn-ragu { background: #ffc107 !important; color: #000 !important; border-color: #ffc107 !important; }
         
         .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 10000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-        .spinner { width: 50px; height: 50px; border: 5px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .spinner { width: 50px; height: 50px; border: 5px solid #dbeafe; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
         
         .match-container { position: relative; width: 100%; min-height: 300px; display: flex; justify-content: space-between; padding: 10px; user-select: none; }
         .match-col { width: 42%; display: flex; flex-direction: column; gap: 15px; z-index: 2; }
         .match-item { background: #fff; border: 2px solid #e2e8f0; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: all 0.2s; position: relative; }
         .match-item:hover { border-color: var(--secondary); }
-        .match-item.selected { border-color: #0d6efd; background: #eff6ff; box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
-        .match-item.matched { border-color: var(--accent); background: #f0fdf4; }
+        .match-item.selected { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(21,51,112,0.15); }
+        .match-item.matched { border-color: #0284c7; background: #f0f9ff; }
         .match-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
         .swal2-container { z-index: 20000 !important; }
         #q-slides-container .form-check-input { width: 1.5em !important; height: 1.5em !important; cursor: pointer; margin-top: 0 !important; }
         .clickable-opt { cursor: pointer; transition: all 0.2s ease-in-out; margin-bottom: 0; }
-        .clickable-opt:hover { background-color: #f1f5f9 !important; border-color: var(--secondary) !important; }
+        .clickable-opt:hover { background-color: #f0f9ff !important; border-color: var(--secondary) !important; }
         
         .modal-backdrop { z-index: 1055 !important; }
         .modal { z-index: 1060 !important; }
@@ -77,7 +101,7 @@
             #sidebar { left: -265px; } 
             #sidebar.active { left: 0; } 
             #content { width: 100%; margin-left: 0; padding: 15px; } 
-            .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040; display: none; } 
+            .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(14,35,80,0.5); z-index: 1040; display: none; } 
             .overlay.active { display: block; } 
         }
         
@@ -97,13 +121,13 @@
 
 <div id="view-dashboard" class="hidden wrapper">
     <nav id="sidebar">
-        <div class="sidebar-header d-flex flex-column align-items-center justify-content-center p-4 border-bottom" style="border-color: rgba(255,255,255,0.12) !important;">
-            <div id="logo-container" class="mb-2 bg-white p-2 rounded-circle shadow-sm">
+        <div class="sidebar-header d-flex flex-column align-items-center justify-content-center p-4 border-bottom" style="border-color: rgba(86, 194, 207, 0.25) !important;">
+            <div id="logo-container" class="mb-2 bg-white p-2 rounded-circle shadow-sm" style="border: 3px solid #56c2cf;">
                 <img src="https://lh3.googleusercontent.com/d/1Xodzo_BFLP1ueNOkb7Uefe3iVGKW924S" class="rounded-circle" width="72" height="72" style="object-fit:contain;" alt="Logo AGIS Primary School">
             </div>
             <h6 class="fw-bold mb-0 text-white text-center text-uppercase" style="letter-spacing: 0.5px;">AGIS PRIMARY SCHOOL</h6>
-            <small class="text-light opacity-75 fst-italic text-center mb-2" style="font-size: 11px;">To Be a Lifelong Learner</small>
-            <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill" id="user-role-disp"></span>
+            <small class="text-info fst-italic text-center mb-2" style="font-size: 11px;">To Be a Lifelong Learner</small>
+            <span class="badge fw-bold px-3 py-1 rounded-pill" style="background-color: #56c2cf; color: #0e2350;" id="user-role-disp"></span>
         </div>
 
         <!-- MENU ADMIN -->
@@ -112,7 +136,7 @@
             <li><a onclick="loadPage('admin-users')" class="nav-link"><i class="fas fa-users me-3"></i>Data Peserta</a></li>
             <li><a onclick="loadPage('admin-materi')" class="nav-link"><i class="fas fa-book-open me-3"></i>Materi & Modul</a></li>
             <li><a onclick="loadPage('admin-ujian')" class="nav-link"><i class="fas fa-calendar-alt me-3"></i>Manajemen Ujian</a></li>
-            <li><a onclick="loadPage('hasil-rekap')" class="nav-link text-success"><i class="fas fa-chart-bar me-3"></i>Rekap Hasil Ujian</a></li>
+            <li><a onclick="loadPage('hasil-rekap')" class="nav-link"><i class="fas fa-chart-bar me-3"></i>Rekap Hasil Ujian</a></li>
             <li><a onclick="loadPage('analisis-soal')" class="nav-link text-info"><i class="fas fa-microscope me-3"></i>Analisis Butir Soal</a></li>
             <li><a onclick="handleResetCache()" class="nav-link text-warning"><i class="fas fa-broom me-3"></i>Reset Cache</a></li>
         </ul>        
@@ -123,7 +147,7 @@
             <li><a onclick="loadPage('admin-users')" class="nav-link"><i class="fas fa-users me-3"></i>Data Peserta</a></li>
             <li><a onclick="loadPage('admin-materi')" class="nav-link"><i class="fas fa-book-open me-3"></i>Materi & Modul</a></li>
             <li><a onclick="loadPage('admin-ujian')" class="nav-link"><i class="fas fa-calendar-alt me-3"></i>Bank Soal</a></li>
-            <li><a onclick="loadPage('hasil-rekap')" class="nav-link text-success"><i class="fas fa-chart-bar me-3"></i>Rekap Hasil Ujian</a></li>
+            <li><a onclick="loadPage('hasil-rekap')" class="nav-link"><i class="fas fa-chart-bar me-3"></i>Rekap Hasil Ujian</a></li>
             <li><a onclick="loadPage('analisis-soal')" class="nav-link text-info"><i class="fas fa-microscope me-3"></i>Analisis Butir Soal</a></li>
             <li><a onclick="handleResetCache()" class="nav-link text-warning"><i class="fas fa-broom me-3"></i>Reset Cache</a></li>
         </ul>
@@ -137,8 +161,8 @@
         </ul>
 
         <!-- PROFIL BAWAH -->
-        <div class="p-3 mt-auto border-top w-100" style="border-color: rgba(255,255,255,0.12) !important;">
-            <div class="mb-2 text-white small text-truncate"><i class="fas fa-user-circle me-2"></i> <span id="u-name-disp" class="fw-bold">User</span></div>
+        <div class="p-3 mt-auto border-top w-100" style="border-color: rgba(86, 194, 207, 0.25) !important;">
+            <div class="mb-2 text-white small text-truncate"><i class="fas fa-user-circle me-2 text-info"></i> <span id="u-name-disp" class="fw-bold">User</span></div>
             <div class="text-white-50" style="font-size: 10px;">AGIS Primary School &bull; Belajar Inovasi</div>
             <button onclick="handleLogout()" class="btn btn-danger btn-sm w-100 fw-bold rounded-pill shadow-sm d-block d-lg-none mt-2"><i class="fas fa-sign-out-alt me-2"></i> KELUAR</button>
         </div>
@@ -146,16 +170,16 @@
 
     <div id="content">
         <!-- NAVBAR ATAS -->
-        <nav class="navbar navbar-light bg-white rounded-4 shadow-sm mb-4 p-3 d-flex justify-content-between align-items-center border w-100">
+        <nav class="navbar navbar-light bg-white rounded-4 shadow-sm mb-4 p-3 d-flex justify-content-between align-items-center border w-100" style="border-color: #dbeafe !important;">
             <div class="d-flex align-items-center">
-                <button id="menuToggle" class="btn btn-light me-3 border" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <button id="menuToggle" class="btn btn-light me-3 border" onclick="toggleSidebar()"><i class="fas fa-bars text-navy"></i></button>
                 <div>
-                    <span class="navbar-brand mb-0 h5 fw-bold text-primary text-uppercase d-block" id="page-title">DASHBOARD</span>
+                    <span class="navbar-brand mb-0 h5 fw-bold text-navy text-uppercase d-block" id="page-title">DASHBOARD</span>
                     <small class="text-muted d-none d-sm-inline" style="font-size: 11px;">AGIS Primary School &mdash; <em>To Be a Lifelong Learner</em></small>
                 </div>
             </div>
             <div class="d-flex gap-2 align-items-center">
-                <button class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 shadow-sm fw-bold" onclick="handleResetCache()" title="Bersihkan Cache Perangkat"><i class="fas fa-broom me-1"></i> <span class="d-none d-md-inline">Reset Cache</span></button>
+                <button class="btn btn-outline-info text-dark btn-sm rounded-pill px-3 shadow-sm fw-bold" onclick="handleResetCache()" title="Bersihkan Cache Perangkat"><i class="fas fa-broom me-1"></i> <span class="d-none d-md-inline">Reset Cache</span></button>
                 <button class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm fw-bold" onclick="appRefresh()"><i class="fas fa-sync-alt me-1"></i> <span class="d-none d-sm-inline">Refresh</span></button>
                 <button class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm fw-bold d-none d-lg-block" onclick="handleLogout()"><i class="fas fa-power-off me-1"></i> Keluar</button>
             </div>
@@ -175,11 +199,11 @@
             <img src="https://lh3.googleusercontent.com/d/1Xodzo_BFLP1ueNOkb7Uefe3iVGKW924S" width="38" height="38" class="bg-white rounded-circle p-1" alt="Logo AGIS">
             <div class="d-none d-md-block">
                 <h6 class="fw-bold m-0">AGIS Primary School &bull; CBT</h6>
-                <small class="text-warning" style="font-size: 11px;">To Be a Lifelong Learner</small>
+                <small style="font-size: 11px; color: #56c2cf;">To Be a Lifelong Learner</small>
             </div>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <span class="badge bg-success border border-light px-3 py-2 rounded-pill d-none d-sm-inline" id="cache-sync-badge"><i class="fas fa-hdd me-1"></i> Tersimpan di Perangkat</span>
+            <span class="badge bg-primary border border-info px-3 py-2 rounded-pill d-none d-sm-inline" id="cache-sync-badge"><i class="fas fa-hdd me-1"></i> Tersimpan di Perangkat</span>
             <h6 class="fw-bold m-0 text-white" id="do-exam-title">User</h6>
         </div>
     </div>
@@ -188,7 +212,7 @@
         <div class="q-main-area shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-3">
                 <div>
-                    <h3 class="fw-bold m-0 text-dark" id="q-number-title">Soal nomor 1</h3>
+                    <h3 class="fw-bold m-0 text-navy" id="q-number-title">Soal nomor 1</h3>
                     <div class="small text-muted mt-2">Ukuran font: <span class="ms-2 me-2" style="font-size: 13px; cursor:pointer;" onclick="changeFontSize(14)">A</span> <span class="me-2 fw-bold text-primary" style="font-size: 16px; cursor:pointer;" onclick="changeFontSize(16)">A</span> <span style="font-size: 19px; cursor:pointer;" onclick="changeFontSize(18)">A</span></div>
                 </div>
                 <div class="badge bg-white text-danger border border-danger fs-5 p-2 px-3 font-monospace rounded-pill shadow-sm"><i class="fas fa-clock me-1"></i> Sisa: <span id="timer-disp">00:00</span></div>
@@ -200,15 +224,15 @@
                 <button class="btn btn-danger px-4 py-2 rounded-pill fw-bold shadow-sm btn-nav-exam" id="btn-prev" onclick="navSlide(-1)"><i class="fas fa-chevron-left me-2"></i> Sebelumnya</button>
                 <button class="btn btn-warning px-4 py-2 rounded-pill fw-bold shadow-sm text-dark btn-nav-exam" id="btn-ragu" onclick="toggleRagu()"><i class="fas fa-square me-2"></i> Ragu - Ragu</button>
                 <button class="btn btn-info px-4 py-2 rounded-pill fw-bold text-white shadow-sm btn-nav-exam" id="btn-next" onclick="navSlide(1)">Selanjutnya <i class="fas fa-chevron-right ms-2"></i></button>
-                <button class="btn btn-success px-5 py-2 rounded-pill fw-bold shadow text-white hidden btn-nav-exam" id="btn-finish" onclick="submitExamButton(false)"><i class="fas fa-check-circle me-2"></i> Selesai Ujian</button>
+                <button class="btn btn-navy px-5 py-2 rounded-pill fw-bold shadow text-white hidden btn-nav-exam" id="btn-finish" onclick="submitExamButton(false)"><i class="fas fa-check-circle me-2"></i> Selesai Ujian</button>
             </div>
         </div>
         
         <div class="q-nav-area shadow-sm">
-            <h6 class="fw-bold border-bottom pb-2 mb-3 text-center text-secondary">DAFTAR SOAL</h6>
+            <h6 class="fw-bold border-bottom pb-2 mb-3 text-center text-navy">DAFTAR SOAL</h6>
             <div id="nav-grid" class="q-grid"></div>
             <div class="mt-4 pt-3 border-top small text-muted">
-                <div class="d-flex align-items-center mb-1"><span class="badge bg-primary me-2">&nbsp;</span> Sudah Dijawab</div>
+                <div class="d-flex align-items-center mb-1"><span class="badge bg-navy me-2">&nbsp;</span> Sudah Dijawab</div>
                 <div class="d-flex align-items-center mb-1"><span class="badge bg-warning text-dark me-2">&nbsp;</span> Ragu - Ragu</div>
                 <div class="d-flex align-items-center"><span class="badge bg-light text-dark border me-2">&nbsp;</span> Belum Dijawab</div>
             </div>
@@ -220,7 +244,7 @@
 <div class="modal fade" id="modalExam" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Konfigurasi Jadwal Ujian</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-navy text-white"><h5 class="modal-title fw-bold">Konfigurasi Jadwal Ujian</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
             <div class="modal-body p-4">
                 <form id="frm-exam" onsubmit="event.preventDefault(); saveExam(); return false;" action="javascript:void(0);">
                     <input type="hidden" id="ex-id" name="examId">
@@ -247,7 +271,7 @@
                         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="dlSoal" id="ex-dlSoal" value="Yes"><label class="small fw-medium text-primary">Izinkan Download Soal</label></div>
                         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="dlHasil" id="ex-dlHasil" value="Yes"><label class="small fw-medium text-success">Izinkan Download Hasil</label></div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3">SIMPAN JADWAL</button>
+                    <button type="submit" class="btn btn-navy w-100 py-2 fw-bold rounded-3">SIMPAN JADWAL</button>
                 </form>
             </div>
         </div>
@@ -259,14 +283,14 @@
     <div class="modal-dialog modal-fullscreen">
         <div class="modal-content bg-light">
             <div class="modal-header bg-white shadow-sm">
-                <h5 class="modal-title fw-bold text-primary" id="editor-q-title"><i class="fas fa-edit me-2"></i> Editor Pertanyaan</h5>
+                <h5 class="modal-title fw-bold text-navy" id="editor-q-title"><i class="fas fa-edit me-2"></i> Editor Pertanyaan</h5>
                 <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-2 p-md-4">
                 <div class="container" style="max-width:900px">
-                    <div class="alert alert-warning small mb-3 border-0 shadow-sm" id="editor-tips"><i class="fas fa-lightbulb me-2"></i><b>Tips:</b> Gunakan tombol <b>Rumus</b> di panel editor. Pastikan tidak ada nomor atau ID soal ganda.</div>
+                    <div class="alert alert-info small mb-3 border-0 shadow-sm" id="editor-tips"><i class="fas fa-lightbulb me-2"></i><b>Tips:</b> Gunakan tombol <b>Rumus</b> di panel editor. Pastikan tidak ada nomor atau ID soal ganda.</div>
                     <div id="q-list-container"></div>
-                    <div class="text-center mt-5 mb-5"><button class="btn btn-lg btn-success rounded-pill px-5 shadow fw-bold" onclick="addNewQuestionBlock()"><i class="fas fa-plus-circle me-2"></i> TAMBAH BLOK BARU</button></div>
+                    <div class="text-center mt-5 mb-5"><button class="btn btn-lg btn-navy rounded-pill px-5 shadow fw-bold" onclick="addNewQuestionBlock()"><i class="fas fa-plus-circle me-2"></i> TAMBAH BLOK BARU</button></div>
                 </div>
             </div>
         </div>
@@ -277,7 +301,7 @@
 <div class="modal fade" id="modalUser" tabindex="-1">
     <div class="modal-dialog modal-md modal-dialog-centered">
         <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-success text-white">
+            <div class="modal-header bg-navy text-white">
                 <h5 class="modal-title fw-bold"><i class="fas fa-user-edit me-2"></i>Data Peserta / Akun</h5>
                 <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -333,7 +357,7 @@
 
                     <div class="mt-4 border-top pt-3 text-end">
                         <button type="button" class="btn btn-secondary px-4 me-2 rounded-pill" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-success px-4 py-2 fw-bold rounded-pill shadow-sm"><i class="fas fa-save me-2"></i> SIMPAN DATA</button>
+                        <button type="submit" class="btn btn-navy px-4 py-2 fw-bold rounded-pill shadow-sm"><i class="fas fa-save me-2"></i> SIMPAN DATA</button>
                     </div>
                 </form>
             </div>
@@ -345,7 +369,7 @@
 <div class="modal fade" id="modalKoreksi" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-primary text-white">
+            <div class="modal-header bg-navy text-white">
                 <div>
                     <h5 class="modal-title fw-bold mb-0"><i class="fas fa-check-double me-2"></i>Koreksi Jawaban & Edit Nilai Siswa</h5>
                     <small class="opacity-75" id="kor-subtitle">Memuat detail...</small>
@@ -356,11 +380,11 @@
             <div class="modal-footer bg-white border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
                     <span class="fw-bold text-dark">Total Nilai Akhir (Skala 100):</span>
-                    <input type="number" step="0.01" id="kor-total-score" class="form-control form-control-lg fw-bold text-success border-success text-center" style="width: 130px;">
+                    <input type="number" step="0.01" id="kor-total-score" class="form-control form-control-lg fw-bold text-primary border-primary text-center" style="width: 130px;">
                 </div>
                 <div>
                     <button class="btn btn-secondary px-4 rounded-pill me-2" data-bs-dismiss="modal">Tutup</button>
-                    <button class="btn btn-success text-white px-4 py-2 shadow-sm rounded-pill fw-bold" id="btn-save-kor" onclick="saveKoreksi()"><i class="fas fa-save me-2"></i>Simpan Nilai Baru</button>
+                    <button class="btn btn-navy text-white px-4 py-2 shadow-sm rounded-pill fw-bold" id="btn-save-kor" onclick="saveKoreksi()"><i class="fas fa-save me-2"></i>Simpan Nilai Baru</button>
                 </div>
             </div>
         </div>
@@ -371,7 +395,7 @@
 <div class="modal fade" id="modalMateri" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold"><i class="fas fa-book-open me-2"></i>Kelola Materi, Modul & Link Tugas</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-navy text-white"><h5 class="modal-title fw-bold"><i class="fas fa-book-open me-2"></i>Kelola Materi, Modul & Link Tugas</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
             <div class="modal-body p-4">
                 <form id="frm-materi" onsubmit="event.preventDefault(); saveMateri(); return false;">
                     <input type="hidden" id="mat-id" name="matId">
@@ -394,7 +418,7 @@
                         <textarea id="mat-konten" class="form-control" rows="4" required></textarea>
                         <small class="text-muted mt-1 d-block" id="mat-konten-hint">Tuliskan ringkasan materi atau instruksi belajar.</small>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm"><i class="fas fa-save me-2"></i>SIMPAN MATERI / TUGAS</button>
+                    <button type="submit" class="btn btn-navy w-100 py-2 fw-bold rounded-pill shadow-sm"><i class="fas fa-save me-2"></i>SIMPAN MATERI / TUGAS</button>
                 </form>
             </div>
         </div>
@@ -502,9 +526,6 @@ $(document).ready(() => {
 
 function applyMathJax() { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise().catch((err) => console.log('MathJax Error:', err)); } }
 
-// ======================================================
-// DETEKSI DINI DUPLIKAT USERID, USERNAME, EXAMID, QID
-// ======================================================
 function runDuplicateIntegrityAudit() {
     if (!user || String(user.Role).toLowerCase() === 'siswa') return;
     google.script.run.withSuccessHandler(res => {
@@ -526,21 +547,18 @@ function runDuplicateIntegrityAudit() {
     }).checkSystemDuplicates();
 }
 
-// ======================================================
-// PEMULIHAN JAWABAN DARI CACHE BROWSER PERANGKAT
-// ======================================================
 function checkResumeExam() {
     const savedExam = localStorage.getItem('cbt_active_exam');
     if(savedExam) {
         try {
             const examState = JSON.parse(savedExam);
-            // Pastikan sesi ujian milik user yang sedang login
             if(examState && examState.id && (!examState.userId || String(examState.userId) === String(user.ID))) {
                 Swal.fire({
                     title: 'Lanjutkan Ujian?',
-                    html: `Terdeteksi sesi ujian <b>${examState.judul || ''}</b> yang belum terkirim.<br><small class="text-success">Seluruh jawaban sebelumnya aman tersimpan di perangkat ini.</small>`,
+                    html: `Terdeteksi sesi ujian <b>${examState.judul || ''}</b> yang belum terkirim.<br><small class="text-primary">Seluruh jawaban sebelumnya aman tersimpan di perangkat ini.</small>`,
                     icon: 'info',
                     confirmButtonText: '<i class="fas fa-play me-1"></i> Lanjutkan Ujian',
+                    confirmButtonColor: '#153370',
                     allowOutsideClick: false
                 }).then(() => {
                     activeExamId = examState.id; totalQ = examState.qs.length;
@@ -565,7 +583,6 @@ function handleLogout() {
         : 'Anda akan keluar dari sesi akun ini.';
     Swal.fire({ title: 'Keluar Aplikasi?', text: warnText, icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Keluar', cancelButtonText: 'Batal', confirmButtonColor: '#d33' }).then((r) => {
         if(r.isConfirmed) {
-            // Hapus cbt_user saja, pertahankan cache jawaban ujian jika belum terkirim
             localStorage.removeItem('cbt_user');
             user = null;
             clearInterval(timerInt); clearInterval(monitorInterval); clearInterval(autosaveInterval);
@@ -574,9 +591,6 @@ function handleLogout() {
     });
 }
 
-// ======================================================
-// MENU RESET CACHE PERANGKAT & SERVER
-// ======================================================
 function handleResetCache() {
     Swal.fire({
         title: 'Reset Cache Aplikasi?',
@@ -585,7 +599,7 @@ function handleResetCache() {
         showCancelButton: true,
         confirmButtonText: '<i class="fas fa-broom me-1"></i> Ya, Reset Cache',
         cancelButtonText: 'Batal',
-        confirmButtonColor: '#064e3b'
+        confirmButtonColor: '#153370'
     }).then((r) => {
         if(r.isConfirmed) {
             const savedUser = localStorage.getItem('cbt_user');
@@ -688,10 +702,10 @@ function renderUsers(users) {
     let h = `<div class="d-flex justify-content-between mb-3 flex-wrap gap-2 align-items-center">
         <div>
             ${canEdit ? `
-            <button class="btn btn-success shadow-sm me-2 rounded-pill px-3 mb-2 fw-bold" onclick="openAddUserModal()"><i class="fas fa-plus me-1"></i> Tambah Peserta</button>
+            <button class="btn btn-navy shadow-sm me-2 rounded-pill px-3 mb-2 fw-bold" onclick="openAddUserModal()"><i class="fas fa-plus me-1"></i> Tambah Peserta</button>
             <label class="btn btn-primary shadow-sm m-0 me-2 rounded-pill px-3 mb-2 fw-bold"><i class="fas fa-upload me-1"></i> Upload Excel <input type="file" hidden accept=".xlsx,.xls" onchange="handleUploadUsersExcel(event)"></label>
-            <button class="btn btn-outline-success shadow-sm m-0 me-2 rounded-pill px-3 mb-2 fw-bold" onclick="downloadUserTemplate()"><i class="fas fa-download me-1"></i> Template Excel</button>
-            ` : `<h5 class="fw-bold text-primary mb-0"><i class="fas fa-users me-2"></i>Data Peserta</h5>`}
+            <button class="btn btn-outline-primary shadow-sm m-0 me-2 rounded-pill px-3 mb-2 fw-bold" onclick="downloadUserTemplate()"><i class="fas fa-download me-1"></i> Template Excel</button>
+            ` : `<h5 class="fw-bold text-navy mb-0"><i class="fas fa-users me-2"></i>Data Peserta</h5>`}
             ${isAdmin ? `<button class="btn btn-danger shadow-sm m-0 rounded-pill px-3 mb-2 fw-bold hidden" id="btn-bulk-delete-users" onclick="bulkDeleteUsers()"><i class="fas fa-trash me-1"></i> Hapus Terpilih</button>` : ''}
         </div>
     </div>
@@ -720,7 +734,7 @@ function renderUsers(users) {
         </div>
         <div class="col-md-2">
             <label class="small fw-bold text-muted ms-1">Tampilkan Baris</label>
-            <select id="filter-user-limit" class="form-select bg-light border-0 rounded-pill px-3 fw-bold text-primary" onchange="window.usersCurrentPage = 1; renderUserRows(window.currentUsersFiltered);">
+            <select id="filter-user-limit" class="form-select bg-light border-0 rounded-pill px-3 fw-bold text-navy" onchange="window.usersCurrentPage = 1; renderUserRows(window.currentUsersFiltered);">
                 <option value="10">10 Baris</option>
                 <option value="20">20 Baris</option>
                 <option value="50">50 Baris</option>
@@ -820,11 +834,11 @@ function renderUserRows(data) {
                 <td><div class="d-flex align-items-center"><img src="${uFoto}" class="rounded-circle me-3 shadow-sm" width="42" height="42" style="object-fit:cover;"><span class="fw-bold text-dark">${uNama}</span></div></td>
                 <td class="fw-medium">${uUsername}</td>
                 <td><code class="bg-light px-2 py-1 rounded text-dark">${uPassword}</code></td>
-                <td><span class="badge bg-${String(uRole).toLowerCase()==='admin'?'danger':(String(uRole).toLowerCase()==='guru'?'warning text-dark':'primary')} text-uppercase">${uRole}</span></td>
+                <td><span class="badge bg-${String(uRole).toLowerCase()==='admin'?'danger':(String(uRole).toLowerCase()==='guru'?'info text-dark':'primary')} text-uppercase">${uRole}</span></td>
                 <td>${uKelas}</td>
                 <td>${uSekolah}</td>
                 ${canEdit ? `<td>
-                    <button class="btn btn-sm btn-outline-dark me-1 rounded-circle" onclick="editUser('${safeData}')" title="Edit Akun"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-sm btn-outline-primary me-1 rounded-circle" onclick="editUser('${safeData}')" title="Edit Akun"><i class="fas fa-edit"></i></button>
                     ${isAdmin ? `<button class="btn btn-sm btn-outline-danger rounded-circle" onclick="delUser('${uId}')" title="Hapus"><i class="fas fa-trash"></i></button>` : ''}
                 </td>` : ''}
             </tr>`;
@@ -840,7 +854,7 @@ function renderUserRows(data) {
     if (limitVal !== 'ALL' && totalPages > 1) {
         pagHtml += `<div class="btn-group btn-group-sm">
             <button class="btn btn-outline-primary" ${window.usersCurrentPage === 1 ? 'disabled' : ''} onclick="changeUsersPage(${window.usersCurrentPage - 1})"><i class="fas fa-chevron-left"></i></button>
-            <button class="btn btn-primary fw-bold px-3" disabled>Hal ${window.usersCurrentPage} / ${totalPages}</button>
+            <button class="btn btn-navy fw-bold px-3" disabled>Hal ${window.usersCurrentPage} / ${totalPages}</button>
             <button class="btn btn-outline-primary" ${window.usersCurrentPage === totalPages ? 'disabled' : ''} onclick="changeUsersPage(${window.usersCurrentPage + 1})"><i class="fas fa-chevron-right"></i></button>
         </div>`;
     }
@@ -880,7 +894,6 @@ function saveUser() {
         return Swal.fire('Data Tidak Lengkap', 'Username/NISN, Password Login, dan Nama Lengkap wajib diisi!', 'warning');
     }
 
-    // Validasi client-side duplikat Username sebelum kirim ke server
     const dupLocal = (window.allUsersData || []).find(u =>
         String(u.Username || u.username || '').trim().toLowerCase() === d.username.toLowerCase() &&
         String(u.ID || u.id) !== String(d.id)
@@ -962,7 +975,7 @@ function handleUploadUsersExcel(e) {
         const duplicateInFile = [];
         const formatted = [];
 
-        json.forEach((r, idx) => {
+        json.forEach((r) => {
             const uname = String(r['Username / NISN'] || r['Username'] || r['NISN'] || '').trim();
             if (!uname) return;
             if (seenUsernames.has(uname.toLowerCase())) {
@@ -1017,15 +1030,15 @@ function delUser(uid) {
 }
 
 // ======================================================
-// KOP SURAT & EXPORT PDF
+// KOP SURAT & EXPORT PDF (TEMA BIRU AGIS)
 // ======================================================
 function getKopHTML(title) {
     return `
-    <div class="kop" style="display: flex; align-items: center; justify-content: center; border-bottom: 4px solid #064e3b; padding-bottom: 18px; margin-bottom: 25px; position: relative; text-align: center;">
+    <div class="kop" style="display: flex; align-items: center; justify-content: center; border-bottom: 4px solid #153370; padding-bottom: 18px; margin-bottom: 25px; position: relative; text-align: center;">
         <img src="${SCHOOL_LOGO}" alt="Logo AGIS Primary School" style="width: 90px; height: 90px; position: absolute; left: 10px; top: 0; object-fit: contain;">
         <div style="width: 100%; padding-left: 95px;">
-            <h2 style="margin: 0; font-size: 24px; color: #064e3b; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">AGIS PRIMARY SCHOOL</h2>
-            <p style="margin: 4px 0; font-size: 14px; color: #b48500; font-weight: bold; font-style: italic;">"To Be a Lifelong Learner"</p>
+            <h2 style="margin: 0; font-size: 24px; color: #153370; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">AGIS PRIMARY SCHOOL</h2>
+            <p style="margin: 4px 0; font-size: 14px; color: #0284c7; font-weight: bold; font-style: italic;">"To Be a Lifelong Learner"</p>
             <p style="margin: 0; color: #64748b; font-size: 13px;">Learning Management System (LMS) &amp; Computer Based Test &mdash; ${title}</p>
         </div>
     </div>`;
@@ -1048,7 +1061,7 @@ function downloadHTMLToPDF(filename, htmlContent) {
     </head>
     <body>
         <div class="no-print" style="text-align: right; margin-bottom: 20px;">
-            <button onclick="window.print()" style="padding: 12px 25px; background: #064e3b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cetak PDF / Print</button>
+            <button onclick="window.print()" style="padding: 12px 25px; background: #153370; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cetak PDF / Print</button>
         </div>
         <div class="container">
             ${getKopHTML(filename.replace(/_/g, ' '))}
@@ -1076,11 +1089,11 @@ function renderRecapTable() {
     let uniqueKelas = [...new Set(recapAllData.map(r => r.KelasSiswa || ''))].filter(Boolean).sort();
 
     let h = `<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-chart-bar me-2"></i>Rekapitulasi Nilai & Koreksi Jawaban</h5>
+                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-chart-bar me-2"></i>Rekapitulasi Nilai &amp; Koreksi Jawaban</h5>
                 <div>
                     ${isAdmin ? `<button class="btn btn-danger shadow-sm rounded-pill px-4 fw-bold me-2 hidden" id="btn-bulk-delete" onclick="bulkDeleteResults()"><i class="fas fa-trash me-2"></i> Hapus Terpilih</button>` : ''}
-                    <button class="btn btn-outline-success shadow-sm rounded-pill px-4 fw-bold me-2" onclick="downloadExcelRecap()"><i class="fas fa-file-excel me-2"></i> Unduh Excel</button>
-                    <button class="btn btn-success shadow-sm rounded-pill px-4 fw-bold" onclick="printFilteredRecap()"><i class="fas fa-print me-2"></i> Cetak PDF</button>
+                    <button class="btn btn-outline-primary shadow-sm rounded-pill px-4 fw-bold me-2" onclick="downloadExcelRecap()"><i class="fas fa-file-excel me-2"></i> Unduh Excel</button>
+                    <button class="btn btn-navy shadow-sm rounded-pill px-4 fw-bold" onclick="printFilteredRecap()"><i class="fas fa-print me-2"></i> Cetak PDF</button>
                 </div>
              </div>
              
@@ -1121,10 +1134,10 @@ function renderRecapTable() {
                                     ${isAdmin ? `<th width="50"><input type="checkbox" class="form-check-input" id="check-all-recap" onchange="toggleAllRecap(this)"></th>` : ''}
                                     <th>Waktu Submit</th>
                                     <th class="text-start">Nama Siswa</th>
-                                    <th>Kelas & Sekolah</th>
+                                    <th>Kelas &amp; Sekolah</th>
                                     <th>Mapel / Ujian</th>
                                     <th>Nilai</th>
-                                    <th>Aksi & Koreksi</th>
+                                    <th>Aksi &amp; Koreksi</th>
                                 </tr>
                             </thead>
                             <tbody id="recap-tbody"></tbody>
@@ -1182,9 +1195,9 @@ function renderRecapRows(data) {
                 displayNilai = `<span class="badge bg-secondary rounded-pill px-3"><i class="fas fa-lock me-1"></i> Menunggu Rilis</span>`;
                 actionBtn = `<button class="btn btn-sm btn-outline-secondary rounded-pill px-3 me-1" title="Akses Dikunci Admin" disabled><i class="fas fa-lock"></i></button>`;
             } else {
-                displayNilai = `<span class="badge bg-success rounded-pill px-3 fs-6">${r.TotalNilai}</span>`;
+                displayNilai = `<span class="badge bg-navy rounded-pill px-3 fs-6">${r.TotalNilai}</span>`;
                 actionBtn = `
-                    <button class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 me-1 shadow-sm" onclick="editNilai('${r.ResultID}')" title="Lihat Semua Jawaban & Koreksi Uraian"><i class="fas fa-edit me-1"></i>Koreksi / Edit</button>
+                    <button class="btn btn-sm btn-info text-white fw-bold rounded-pill px-3 me-1 shadow-sm" onclick="editNilai('${r.ResultID}')" title="Lihat Semua Jawaban & Koreksi Uraian"><i class="fas fa-edit me-1"></i>Koreksi / Edit</button>
                     <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="printRecap('${r.ResultID}')" title="Cetak Rincian"><i class="fas fa-print"></i></button>
                 `;
             }
@@ -1194,7 +1207,7 @@ function renderRecapRows(data) {
                     <td class="small text-muted">${r.WaktuSubmit}</td>
                     <td class="text-start fw-bold">${r.NamaSiswa}</td>
                     <td>${r.KelasSiswa || '-'} &bull; <small class="text-muted">${r.SekolahSiswa || SCHOOL_BRAND}</small></td>
-                    <td><span class="badge bg-light text-dark border me-1">${r.Mapel}</span> ${r.JudulUjian}</td>
+                    <td><span class="badge bg-light text-navy border me-1">${r.Mapel}</span> ${r.JudulUjian}</td>
                     <td>${displayNilai}</td>
                     <td>
                         ${actionBtn}
@@ -1208,9 +1221,6 @@ function renderRecapRows(data) {
     if(isAdmin) { $('#check-all-recap').prop('checked', false); toggleBulkDeleteBtn(); }
 }
 
-// ======================================================
-// EDIT NILAI & KOREKSI MANUAL SOAL URAIAN / ESSAY
-// ======================================================
 function editNilai(rid) {
     const rec = recapDataStore[rid];
     if (!rec) return Swal.fire('Error', 'Data hasil ujian tidak ditemukan.', 'error');
@@ -1239,7 +1249,6 @@ function editNilai(rid) {
         if (detailArr.length === 0 && questions.length === 0) {
             html += `<div class="alert alert-warning">Rincian butir jawaban tidak tersedia. Anda tetap dapat mengubah Nilai Akhir secara langsung di kolom bawah.</div>`;
         } else {
-            // Gabungkan pertanyaan & detail jawaban siswa berdasarkan QID atau Nomor urut
             const totalItems = Math.max(questions.length, detailArr.length);
             for (let idx = 0; idx < totalItems; idx++) {
                 const q = questions[idx] || {};
@@ -1268,26 +1277,26 @@ function editNilai(rid) {
                 }
 
                 html += `
-                <div class="card mb-3 border-${isEssay ? 'warning' : 'light'} shadow-sm rounded-4">
+                <div class="card mb-3 border-${isEssay ? 'info' : 'light'} shadow-sm rounded-4">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
                         <div>
-                            <span class="badge bg-dark rounded-pill me-2">No. ${qNum}</span>
-                            <span class="badge bg-${isEssay ? 'warning text-dark' : 'primary'}">${tipeSoal}</span>
+                            <span class="badge bg-navy rounded-pill me-2">No. ${qNum}</span>
+                            <span class="badge bg-${isEssay ? 'info text-dark' : 'primary'}">${tipeSoal}</span>
                             ${isEssay ? '<span class="badge bg-danger ms-1">Perlu Koreksi Manual</span>' : ''}
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <label class="small fw-bold text-muted mb-0">Skor Didapat:</label>
-                            <input type="number" step="0.1" min="0" max="${maxSkor}" class="form-control form-control-sm fw-bold text-center kor-item-score ${isEssay ? 'border-warning bg-warning bg-opacity-10' : ''}" data-idx="${idx}" data-qnum="${qNum}" data-qid="${qId}" data-max="${maxSkor}" data-tipe="${tipeSoal}" value="${currSkor}" oninput="recalcKoreksiTotal()" style="width: 85px;">
+                            <input type="number" step="0.1" min="0" max="${maxSkor}" class="form-control form-control-sm fw-bold text-center kor-item-score ${isEssay ? 'border-info bg-info bg-opacity-10' : ''}" data-idx="${idx}" data-qnum="${qNum}" data-qid="${qId}" data-max="${maxSkor}" data-tipe="${tipeSoal}" value="${currSkor}" oninput="recalcKoreksiTotal()" style="width: 85px;">
                             <span class="small text-muted fw-bold">/ ${maxSkor}</span>
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="mb-2 text-dark" style="font-size: 14px;">${teksSoal}</div>
                         <div class="p-3 rounded-3 bg-light border mb-2">
-                            <div class="small fw-bold text-primary mb-1"><i class="fas fa-user-pen me-1"></i> Jawaban Siswa:</div>
+                            <div class="small fw-bold text-navy mb-1"><i class="fas fa-user-pen me-1"></i> Jawaban Siswa:</div>
                             <div class="text-dark" style="font-size: 14px;" id="kor-ans-disp-${idx}">${displayAns}</div>
                         </div>
-                        ${kunciText && kunciText !== '-' ? `<div class="small text-success"><i class="fas fa-key me-1"></i> <b>Kunci / Kata Kunci:</b> ${kunciText}</div>` : ''}
+                        ${kunciText && kunciText !== '-' ? `<div class="small text-primary"><i class="fas fa-key me-1"></i> <b>Kunci / Kata Kunci:</b> ${kunciText}</div>` : ''}
                     </div>
                 </div>`;
             }
@@ -1433,16 +1442,16 @@ function printFilteredRecap() {
   const role = String(user.Role).trim().toLowerCase();
   
   let content = `<div style="text-align:center; padding-bottom:10px; margin-bottom:20px;">
-      <h3 style="margin:0; color:#064e3b; text-decoration: underline;">REKAPITULASI HASIL UJIAN</h3>
+      <h3 style="margin:0; color:#153370; text-decoration: underline;">REKAPITULASI HASIL UJIAN</h3>
       <p style="margin:5px 0;"><strong>Ujian/Materi:</strong> ${fUjian} | <strong>Kelas:</strong> ${fKelas}</p>
   </div>
   <table style="width:100%; border-collapse:collapse; margin-bottom:30px; font-size:14px;" border="1">
-      <thead style="background:#f1f5f9;"><tr><th style="padding:8px;">No</th><th style="padding:8px;">Waktu Submit</th><th style="padding:8px;">Nama Siswa</th><th style="padding:8px;">Kelas</th><th style="padding:8px;">Mapel / Judul</th><th style="padding:8px;">Nilai Akhir (Maks 100)</th></tr></thead>
+      <thead style="background:#eff6ff;"><tr><th style="padding:8px;">No</th><th style="padding:8px;">Waktu Submit</th><th style="padding:8px;">Nama Siswa</th><th style="padding:8px;">Kelas</th><th style="padding:8px;">Mapel / Judul</th><th style="padding:8px;">Nilai Akhir (Maks 100)</th></tr></thead>
       <tbody>`;
   
   window.currentFilteredData.forEach((r, i) => { 
       let nilaiTampil = (role === 'guru' && r.ShowStats !== 'Yes' && r.ShowStats !== 'Aktif') ? '<i style="color:#64748b;">Menunggu Rilis</i>' : r.TotalNilai;
-      content += `<tr><td style="padding:8px; text-align:center;">${i + 1}</td><td style="padding:8px; text-align:center;">${r.WaktuSubmit}</td><td style="padding:8px;">${r.NamaSiswa}</td><td style="padding:8px; text-align:center;">${r.KelasSiswa || '-'}</td><td style="padding:8px;">${r.Mapel} - ${r.JudulUjian}</td><td style="padding:8px; text-align:center; font-weight:bold; color:#064e3b; font-size:16px;">${nilaiTampil}</td></tr>`; 
+      content += `<tr><td style="padding:8px; text-align:center;">${i + 1}</td><td style="padding:8px; text-align:center;">${r.WaktuSubmit}</td><td style="padding:8px;">${r.NamaSiswa}</td><td style="padding:8px; text-align:center;">${r.KelasSiswa || '-'}</td><td style="padding:8px;">${r.Mapel} - ${r.JudulUjian}</td><td style="padding:8px; text-align:center; font-weight:bold; color:#153370; font-size:16px;">${nilaiTampil}</td></tr>`; 
   });
   
   content += `</tbody></table>
@@ -1460,12 +1469,12 @@ function printRecap(rid) {
   let detailArr = []; 
   try { detailArr = JSON.parse(d.detail); } catch(e) {}
 
-  let nilaiBox = `<div style="text-align:center; border:2px solid #064e3b; padding:15px; border-radius:8px; min-width:150px; background:#f0fdf4;">
+  let nilaiBox = `<div style="text-align:center; border:2px solid #153370; padding:15px; border-radius:8px; min-width:150px; background:#eff6ff;">
                   <div style="font-size:14px; color:#64748b; font-weight:bold;">NILAI AKHIR (Skala 100)</div>
-                  <div style="font-size:36px; font-weight:bold; color:#064e3b;">${d.nilai}</div>
+                  <div style="font-size:36px; font-weight:bold; color:#153370;">${d.nilai}</div>
               </div>`;
   
-  let detailHtml = '<table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:14px;" border="1"><thead style="background:#f1f5f9;"><tr><th style="padding:8px; width:5%;">No</th><th style="padding:8px; width:15%;">Tipe</th><th style="padding:8px; width:65%;">Jawaban Siswa</th><th style="padding:8px; width:15%;">Skor Didapat</th></tr></thead><tbody>';
+  let detailHtml = '<table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:14px;" border="1"><thead style="background:#eff6ff;"><tr><th style="padding:8px; width:5%;">No</th><th style="padding:8px; width:15%;">Tipe</th><th style="padding:8px; width:65%;">Jawaban Siswa</th><th style="padding:8px; width:15%;">Skor Didapat</th></tr></thead><tbody>';
   detailArr.forEach(item => {
       let n = item.i !== undefined ? item.i : item[0]; 
       let s = item.s !== undefined ? item.s : item[1]; 
@@ -1500,7 +1509,7 @@ function printRecap(rid) {
 }
 
 // ======================================================
-// MENU BARU: ANALISIS BUTIR SOAL PER UJIAN & KELAS
+// MENU ANALISIS BUTIR SOAL PER UJIAN & KELAS
 // ======================================================
 window.currentItemAnalysisRows = [];
 
@@ -1512,12 +1521,12 @@ function renderAnalisisSoal(examsList) {
     let h = `
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h5 class="fw-bold text-primary mb-1"><i class="fas fa-microscope me-2"></i>Analisis Butir Soal</h5>
+            <h5 class="fw-bold text-navy mb-1"><i class="fas fa-microscope me-2"></i>Analisis Butir Soal</h5>
             <small class="text-muted">Evaluasi tingkat kesukaran (Mudah/Sedang/Sulit) dan kelayakan butir soal berdasarkan jawaban siswa per kelas.</small>
         </div>
         <div class="d-flex gap-2">
-            <button class="btn btn-outline-success rounded-pill px-3 fw-bold shadow-sm" onclick="downloadExcelAnalisis()"><i class="fas fa-file-excel me-1"></i> Unduh Excel</button>
-            <button class="btn btn-success rounded-pill px-3 fw-bold shadow-sm" onclick="printAnalisisSoal()"><i class="fas fa-print me-1"></i> Cetak PDF</button>
+            <button class="btn btn-outline-primary rounded-pill px-3 fw-bold shadow-sm" onclick="downloadExcelAnalisis()"><i class="fas fa-file-excel me-1"></i> Unduh Excel</button>
+            <button class="btn btn-navy rounded-pill px-3 fw-bold shadow-sm" onclick="printAnalisisSoal()"><i class="fas fa-print me-1"></i> Cetak PDF</button>
         </div>
     </div>
 
@@ -1535,7 +1544,7 @@ function renderAnalisisSoal(examsList) {
             </select>
         </div>
         <div class="col-md-3">
-            <button class="btn btn-primary w-100 rounded-pill fw-bold shadow-sm" onclick="prosesAnalisisButirSoal()"><i class="fas fa-chart-pie me-2"></i>Tampilkan Analisis</button>
+            <button class="btn btn-navy w-100 rounded-pill fw-bold shadow-sm" onclick="prosesAnalisisButirSoal()"><i class="fas fa-chart-pie me-2"></i>Tampilkan Analisis</button>
         </div>
     </div>
 
@@ -1612,7 +1621,7 @@ function prosesAnalisisButirSoal() {
         const jmlTidakLayak = items.filter(x => x.kelayakan !== 'Layak').length;
 
         $('#ana-summary-cards').removeClass('hidden').html(`
-            <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><small class="text-muted fw-bold">Total Peserta Dianalisis</small><h4 class="fw-bold text-primary mb-0">${totalPeserta} Siswa</h4></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><small class="text-muted fw-bold">Total Peserta Dianalisis</small><h4 class="fw-bold text-navy mb-0">${totalPeserta} Siswa</h4></div></div>
             <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><small class="text-muted fw-bold">Butir Soal Layak</small><h4 class="fw-bold text-success mb-0">${jmlLayak} Soal</h4></div></div>
             <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><small class="text-muted fw-bold">Perlu Revisi / Tidak Layak</small><h4 class="fw-bold text-danger mb-0">${jmlTidakLayak} Soal</h4></div></div>
         `);
@@ -1667,11 +1676,11 @@ function printAnalisisSoal() {
     }
     const meta = window.currentItemAnalysisMeta || {};
     let html = `<div style="text-align:center; margin-bottom:20px;">
-        <h3 style="margin:0; color:#064e3b; text-decoration:underline;">LAPORAN ANALISIS BUTIR SOAL</h3>
+        <h3 style="margin:0; color:#153370; text-decoration:underline;">LAPORAN ANALISIS BUTIR SOAL</h3>
         <p style="margin:5px 0;"><strong>Paket Soal:</strong> ${meta.examTitle} | <strong>Kelas:</strong> ${meta.kelas} | <strong>Peserta:</strong> ${meta.totalPeserta} Anak</p>
     </div>
     <table style="width:100%; border-collapse:collapse; font-size:13px;" border="1">
-        <thead style="background:#f1f5f9;">
+        <thead style="background:#eff6ff;">
             <tr><th style="padding:8px;">No</th><th style="padding:8px;">Tipe</th><th style="padding:8px;">Cuplikan Soal</th><th style="padding:8px;">Benar</th><th style="padding:8px;">Salah</th><th style="padding:8px;">Indeks P</th><th style="padding:8px;">Tingkat Kesukaran</th><th style="padding:8px;">Kelayakan</th></tr>
         </thead><tbody>`;
     window.currentItemAnalysisRows.forEach(r => {
@@ -1770,14 +1779,14 @@ function lihatMateri(str) {
         htmlContent = `
             <div class="p-3 bg-light rounded-4 border text-start mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
-                    <div class="fw-bold text-primary"><i class="fas fa-external-link-alt me-1"></i> Tugas Interaktif Eksternal</div>
+                    <div class="fw-bold text-navy"><i class="fas fa-external-link-alt me-1"></i> Tugas Interaktif Eksternal</div>
                     <small class="text-muted">Jika halaman di bawah tidak tampil karena kebijakan keamanan situs (seperti Quizizz), klik tombol di samping.</small>
                 </div>
-                <a href="${konten}" target="_blank" rel="noopener noreferrer" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                <a href="${konten}" target="_blank" rel="noopener noreferrer" class="btn btn-navy rounded-pill px-4 fw-bold shadow-sm">
                     <i class="fas fa-rocket me-1"></i> Buka Tugas di Tab Baru
                 </a>
             </div>
-            <iframe src="${konten}" width="100%" height="500px" style="border: 1px solid #e2e8f0; border-radius: 12px;" allowfullscreen></iframe>`;
+            <iframe src="${konten}" width="100%" height="500px" style="border: 1px solid #dbeafe; border-radius: 12px;" allowfullscreen></iframe>`;
         Swal.fire({ title: judul, html: htmlContent, width: '920px', showCloseButton: true, showConfirmButton: false });
     } else {
         htmlContent = `<div class="p-4 bg-light rounded text-start" style="font-size: 15px;">${konten.replace(/\n/g, '<br>')}</div>`;
@@ -1818,29 +1827,28 @@ function filterAdminUjian() {
 }
 
 // ======================================================
-// RENDER DASHBOARD & HALAMAN UTAMA
+// RENDER DASHBOARD & HALAMAN UTAMA (TEMA BIRU AGIS)
 // ======================================================
 function renderContent(page) {
     const area = $('#content-area'); let h = '';
 
     if (page === 'siswa-home') {
-        h += `<div class="card mb-4 border-0 shadow-sm rounded-4 text-white" style="background: linear-gradient(135deg, #064e3b, #d4af37);">
+        h += `<div class="card mb-4 border-0 shadow-sm rounded-4 text-white" style="background: linear-gradient(135deg, #153370 0%, #1d4ed8 65%, #56c2cf 100%);">
                 <div class="card-body p-4 d-flex align-items-center gap-4">
-                    <img src="${user.Foto}" class="rounded-circle shadow d-none d-md-block" width="80" height="80" style="object-fit:cover; border:3px solid #fff;">
+                    <img src="${user.Foto}" class="rounded-circle shadow d-none d-md-block" width="80" height="80" style="object-fit:cover; border:3px solid #56c2cf;">
                     <div>
-                        <span class="badge bg-white text-dark mb-1 fw-bold">${SCHOOL_BRAND}</span>
+                        <span class="badge bg-white text-navy mb-1 fw-bold">${SCHOOL_BRAND}</span>
                         <h3 class="fw-bold mb-1">Welcome, ${user.Nama}</h3>
                         <p class="mb-0 opacity-90"><i class="fas fa-graduation-cap me-2"></i>Kelas ${user.Kelas} &bull; <em>"${SCHOOL_MOTTO}"</em></p>
                     </div>
                 </div>
               </div>`;
         
-        // Tampilkan Daftar Ujian / Evaluasi Aktif langsung di Dashboard Siswa
         const avail = gData.availableExams || [];
         h += `<div class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold text-primary mb-0"><i class="fas fa-laptop-code me-2"></i>Daftar Ujian & Evaluasi Aktif</h5>
-                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="loadPage('siswa-materi')">Lihat Ruang Belajar</button>
+                    <h5 class="fw-bold text-navy mb-0"><i class="fas fa-laptop-code me-2 text-info"></i>Daftar Ujian &amp; Evaluasi Aktif</h5>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="loadPage('siswa-materi')">Lihat Ruang Belajar</button>
                 </div>`;
         if (avail.length === 0) {
             h += `<div class="alert alert-light border text-center py-4 rounded-4 text-muted mb-0">Belum ada jadwal ujian aktif untuk kelas Anda saat ini.</div>`;
@@ -1855,7 +1863,7 @@ function renderContent(page) {
                 let now = new Date();
                 let startT = startStr ? new Date(startStr) : new Date(0);
                 let endT = endStr ? new Date(endStr) : new Date(8640000000000000);
-                let btnState = '', btnText = 'Mulai Kerjakan', badgeClass = 'bg-success';
+                let btnState = '', btnText = 'Mulai Kerjakan', badgeClass = 'bg-primary';
 
                 if (e.IsFinished) { btnState = 'disabled'; btnText = 'Sudah Selesai'; badgeClass = 'bg-secondary'; }
                 else if (now < startT) { btnState = 'disabled'; btnText = 'Belum Mulai'; badgeClass = 'bg-warning text-dark'; }
@@ -1865,13 +1873,13 @@ function renderContent(page) {
                         <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-between bg-light">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge bg-primary rounded-pill">${eMapel}</span>
+                                    <span class="badge bg-navy rounded-pill">${eMapel}</span>
                                     <span class="badge ${badgeClass} rounded-pill">${btnText}</span>
                                 </div>
                                 <h6 class="fw-bold text-dark mb-1">${eJudul}</h6>
                                 <small class="text-muted d-block mb-3"><i class="fas fa-clock me-1"></i> Durasi: ${e.Durasi || e.durasi} Menit</small>
                             </div>
-                            <button class="btn btn-sm ${btnState === 'disabled' ? 'btn-secondary' : 'btn-success'} w-100 rounded-pill fw-bold" onclick="startExam('${eId}')" ${btnState}>${btnText}</button>
+                            <button class="btn btn-sm ${btnState === 'disabled' ? 'btn-secondary' : 'btn-navy'} w-100 rounded-pill fw-bold" onclick="startExam('${eId}')" ${btnState}>${btnText}</button>
                         </div>
                       </div>`;
             });
@@ -1880,23 +1888,23 @@ function renderContent(page) {
         h += `</div></div>`;
     }
     else if (page === 'admin-home') {
-        h += `<div class="card mb-4 border-0 shadow-sm rounded-4 text-white" style="background: linear-gradient(135deg, #064e3b, #15803d);">
+        h += `<div class="card mb-4 border-0 shadow-sm rounded-4 text-white" style="background: linear-gradient(135deg, #153370 0%, #1d4ed8 70%, #56c2cf 100%);">
                 <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div>
                         <h4 class="fw-bold mb-1">${SCHOOL_BRAND}</h4>
-                        <p class="mb-0 opacity-75 fst-italic">"${SCHOOL_MOTTO}" &mdash; Panel Kontrol Akademik &amp; CBT</p>
+                        <p class="mb-0 opacity-90 fst-italic">"${SCHOOL_MOTTO}" &mdash; Panel Kontrol Akademik &amp; CBT</p>
                     </div>
-                    <img src="${SCHOOL_LOGO}" width="64" height="64" class="bg-white rounded-circle p-1 shadow-sm" alt="Logo AGIS">
+                    <img src="${SCHOOL_LOGO}" width="64" height="64" class="bg-white rounded-circle p-1 shadow-sm" style="border: 2px solid #56c2cf;" alt="Logo AGIS">
                 </div>
               </div>
               <div class="row g-4 mb-4">
-                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #0f5132, #15803d); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${gData.stats?.totalSiswa || 0}</h1><p class="m-0">Total Peserta Siswa</p></div><i class="fas fa-users fa-3x opacity-50"></i></div></div></div>
-                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #d4af37, #b48500); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${gData.stats?.totalUjian || 0}</h1><p class="m-0">Paket Soal / Ujian</p></div><i class="fas fa-folder-open fa-3x opacity-50"></i></div></div></div>
-                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #0369a1, #0284c7); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${(gData.materials || []).length}</h1><p class="m-0">Materi &amp; Link Tugas</p></div><i class="fas fa-book-open fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #153370, #1e40af); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${gData.stats?.totalSiswa || 0}</h1><p class="m-0">Total Peserta Siswa</p></div><i class="fas fa-users fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${gData.stats?.totalUjian || 0}</h1><p class="m-0">Paket Soal / Ujian</p></div><i class="fas fa-folder-open fa-3x opacity-50"></i></div></div></div>
+                <div class="col-md-4"><div class="card p-4 shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #0e7490, #56c2cf); color: white;"><div class="d-flex justify-content-between align-items-center"><div><h1 class="fw-bold display-5 m-0">${(gData.materials || []).length}</h1><p class="m-0">Materi &amp; Link Tugas</p></div><i class="fas fa-book-open fa-3x opacity-50"></i></div></div></div>
              </div>`;
     }
     else if (page === 'siswa-materi') {
-        h += `<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="fw-bold text-primary"><i class="fas fa-folder-open me-2"></i>Semua Ruang Belajar Anda</h5></div><div class="row g-4 mb-5">`;
+        h += `<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="fw-bold text-navy"><i class="fas fa-folder-open me-2 text-info"></i>Semua Ruang Belajar Anda</h5></div><div class="row g-4 mb-5">`;
         let mapels = {};
         (gData.materials || []).forEach(m => { let mp = m.Mapel || m.mapel || 'Lainnya'; if(!mapels[mp]) mapels[mp] = { mat: [], exm: [] }; mapels[mp].mat.push(m); });
         (gData.availableExams || []).forEach(e => { let mp = e.Mapel || e.mapel || 'Lainnya'; if(!mapels[mp]) mapels[mp] = { mat: [], exm: [] }; mapels[mp].exm.push(e); });
@@ -1907,7 +1915,7 @@ function renderContent(page) {
                 let totalMat = mapels[mapelName].mat.length;
                 let totalExm = mapels[mapelName].exm.length;
                 let safeMapel = mapelName.replace(/'/g, "\\'"); 
-                h += `<div class="col-md-6 col-lg-4"><div class="card h-100 shadow-sm border-0 rounded-4" style="cursor:pointer;" onclick="openMapelFolder('${safeMapel}')"><div class="card-body p-4 text-center"><div class="display-4 text-success mb-3"><i class="fas fa-folder-open"></i></div><h5 class="fw-bold text-dark mb-3 text-uppercase">${mapelName}</h5><div class="d-flex justify-content-center gap-2"><span class="badge bg-light text-primary border"><i class="fas fa-book me-1"></i> ${totalMat} Materi/Tugas</span><span class="badge bg-light text-danger border"><i class="fas fa-pencil-alt me-1"></i> ${totalExm} Ujian</span></div></div></div></div>`;
+                h += `<div class="col-md-6 col-lg-4"><div class="card h-100 shadow-sm border-0 rounded-4" style="cursor:pointer;" onclick="openMapelFolder('${safeMapel}')"><div class="card-body p-4 text-center"><div class="display-4 text-navy mb-3"><i class="fas fa-folder-open"></i></div><h5 class="fw-bold text-dark mb-3 text-uppercase">${mapelName}</h5><div class="d-flex justify-content-center gap-2"><span class="badge bg-light text-navy border"><i class="fas fa-book me-1"></i> ${totalMat} Materi/Tugas</span><span class="badge bg-light text-primary border"><i class="fas fa-pencil-alt me-1"></i> ${totalExm} Ujian</span></div></div></div></div>`;
             }
         }
         h += '</div>';
@@ -1918,8 +1926,8 @@ function renderContent(page) {
         let uniqueJudulMat = [...new Set(mats.map(m => m.Judul || m.judul || ''))].filter(Boolean).sort();
 
         h += `<div class="d-flex justify-content-between mb-3 flex-wrap gap-2 align-items-center">
-                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-book me-2"></i>Modul, Materi &amp; Link Tugas Eksternal</h5>
-                <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" onclick="$('#modalMateri').modal('show'); $('#frm-materi')[0].reset(); $('#mat-id').val(''); toggleKontenInput();"><i class="fas fa-plus me-2"></i> Tambah Materi / Link Tugas</button>
+                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-book me-2 text-info"></i>Modul, Materi &amp; Link Tugas Eksternal</h5>
+                <button class="btn btn-navy rounded-pill px-4 shadow-sm fw-bold" onclick="$('#modalMateri').modal('show'); $('#frm-materi')[0].reset(); $('#mat-id').val(''); toggleKontenInput();"><i class="fas fa-plus me-2"></i> Tambah Materi / Link Tugas</button>
               </div>
               <div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
                 <div class="col-md-6">
@@ -1938,16 +1946,16 @@ function renderContent(page) {
         else {
             mats.forEach(m => {
                 let mId = m.MatID || m.matid; let mJudul = m.Judul || m.judul || ''; let mMapel = m.Mapel || m.mapel || ''; let mKelas = m.TargetKelas || m.targetkelas || ''; let mTipe = m.Tipe || m.tipe || '';
-                let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-success' : 'fa-file-alt text-primary'));
+                let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-info' : 'fa-file-alt text-primary'));
                 let labelTipe = mTipe === 'link_tugas' ? 'LINK TUGAS EKSTERNAL' : String(mTipe).toUpperCase();
                 h += `<div class="col-md-6 col-lg-4 materi-card" data-judul="${mJudul.toLowerCase()} ${mMapel.toLowerCase()}" data-kelas="${mKelas.toLowerCase()}">
                     <div class="card h-100 shadow-sm border-0 rounded-4 p-4">
-                        <span class="badge bg-light text-dark border mb-3 w-auto align-self-start px-3 py-2 rounded-pill">${mMapel} | Kls ${mKelas}</span>
+                        <span class="badge bg-light text-navy border mb-3 w-auto align-self-start px-3 py-2 rounded-pill">${mMapel} | Kls ${mKelas}</span>
                         <h5 class="fw-bold mb-2">${mJudul}</h5>
                         <p class="small text-muted mb-4"><i class="fas ${icon} me-1"></i> Tipe: ${labelTipe}</p>
                         <div class="mt-auto d-flex gap-2">
-                            <button class="btn btn-success flex-fill rounded-pill fw-bold shadow-sm" onclick="lihatMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-eye"></i> Buka</button>
-                            <button class="btn btn-warning flex-fill rounded-pill fw-bold shadow-sm text-dark" onclick="editMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-navy flex-fill rounded-pill fw-bold shadow-sm" onclick="lihatMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-eye"></i> Buka</button>
+                            <button class="btn btn-info flex-fill rounded-pill fw-bold shadow-sm text-white" onclick="editMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-edit"></i> Edit</button>
                             <button class="btn btn-outline-danger rounded-circle px-2 shadow-sm" onclick="hapusMateri('${mId}')"><i class="fas fa-trash"></i></button>
                         </div>
                     </div>
@@ -1962,8 +1970,8 @@ function renderContent(page) {
         let uniqueJudulEx = [...new Set(exs.map(e => e.Judul || e.judul || ''))].filter(Boolean).sort();
 
         h += `<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-folder-open me-2"></i>Daftar Bank Soal &amp; Jadwal Ujian</h5>
-                <button class="btn btn-primary shadow-sm px-4 py-2 rounded-pill fw-bold" onclick="openExamModal()"><i class="fas fa-plus me-2"></i>Buat Evaluasi / Ujian Baru</button>
+                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-folder-open me-2 text-info"></i>Daftar Bank Soal &amp; Jadwal Ujian</h5>
+                <button class="btn btn-navy shadow-sm px-4 py-2 rounded-pill fw-bold" onclick="openExamModal()"><i class="fas fa-plus me-2"></i>Buat Evaluasi / Ujian Baru</button>
               </div>
               <div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
                 <div class="col-md-6">
@@ -1981,13 +1989,13 @@ function renderContent(page) {
         if(exs.length === 0) h += `<div class="col-12"><div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada ujian yang dibuat.</div></div>`;
         exs.forEach(e => {
             let safeE = { ExamID: e.ExamID || e.examid, Judul: e.Judul || e.judul || '', Mapel: e.Mapel || e.mapel || '', TargetKelas: e.TargetKelas || e.targetkelas || '', Durasi: e.Durasi || e.durasi, Token: e.Token || e.token, StartDate: e.StartDate || e.startdate, EndDate: e.EndDate || e.enddate, Limit: e.LimitTries || e.limittries, ShowStats: e.ShowStats || e.showstats, RandomQ: e.RandomQ || e.randomq, AllowDownloadQ: e.AllowDownloadQ || e.allowdownloadq, AllowDownloadR: e.AllowDownloadR || e.allowdownloadr };
-            let actionButtons = `<button class="btn btn-sm btn-outline-dark flex-fill rounded-pill fw-bold" onclick="openExamModal('${encodeURIComponent(JSON.stringify(safeE)).replace(/'/g, "%27")}')"><i class="fas fa-cog"></i> Edit</button> <button class="btn btn-sm btn-outline-primary flex-fill rounded-pill fw-bold" onclick="manageQ('${safeE.ExamID}')"><i class="fas fa-list"></i> Buat Soal</button> <button class="btn btn-sm btn-danger rounded-circle px-2" onclick="delExam('${safeE.ExamID}')"><i class="fas fa-trash"></i></button>`;
-            h += `<div class="col-md-6 col-xl-4 ujian-card" data-judul="${safeE.Judul.toLowerCase()} ${safeE.Mapel.toLowerCase()}" data-kelas="${String(safeE.TargetKelas).toLowerCase()}"><div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><span class="badge bg-primary px-3 py-2 rounded-pill shadow-sm">${safeE.Mapel}</span><small class="text-muted font-monospace">${safeE.ExamID}</small></div><h5 class="fw-bold text-dark mb-1">${safeE.Judul}</h5><p class="small text-muted mb-4"><i class="fas fa-clock me-1"></i> ${safeE.Durasi} Menit | Kls: ${safeE.TargetKelas}</p><div class="d-flex gap-2 mt-auto">${actionButtons}</div></div></div></div>`;
+            let actionButtons = `<button class="btn btn-sm btn-outline-dark flex-fill rounded-pill fw-bold" onclick="openExamModal('${encodeURIComponent(JSON.stringify(safeE)).replace(/'/g, "%27")}')"><i class="fas fa-cog"></i> Edit</button> <button class="btn btn-sm btn-navy flex-fill rounded-pill fw-bold" onclick="manageQ('${safeE.ExamID}')"><i class="fas fa-list"></i> Buat Soal</button> <button class="btn btn-sm btn-danger rounded-circle px-2" onclick="delExam('${safeE.ExamID}')"><i class="fas fa-trash"></i></button>`;
+            h += `<div class="col-md-6 col-xl-4 ujian-card" data-judul="${safeE.Judul.toLowerCase()} ${safeE.Mapel.toLowerCase()}" data-kelas="${String(safeE.TargetKelas).toLowerCase()}"><div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><span class="badge bg-navy px-3 py-2 rounded-pill shadow-sm">${safeE.Mapel}</span><small class="text-muted font-monospace">${safeE.ExamID}</small></div><h5 class="fw-bold text-dark mb-1">${safeE.Judul}</h5><p class="small text-muted mb-4"><i class="fas fa-clock me-1"></i> ${safeE.Durasi} Menit | Kls: ${safeE.TargetKelas}</p><div class="d-flex gap-2 mt-auto">${actionButtons}</div></div></div></div>`;
         });
         h += '</div>';
     }
     else if (page === 'siswa-ujian') {
-        h += `<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="fw-bold text-primary"><i class="fas fa-history me-2"></i>Riwayat Hasil &amp; Tugas Anda</h5></div>`;
+        h += `<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="fw-bold text-navy"><i class="fas fa-history me-2 text-info"></i>Riwayat Hasil &amp; Tugas Anda</h5></div>`;
         if(!gData.history || gData.history.length === 0) {
             h += `<div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Anda belum menyelesaikan ujian/tugas apa pun.</div>`;
         } else {
@@ -1997,9 +2005,9 @@ function renderContent(page) {
             h += `<div class="accordion shadow-sm rounded-4" id="accHistory">`;
             let idx = 0;
             for(let mapel in grouped) {
-                h += `<div class="accordion-item border-0 border-bottom mb-2"><h2 class="accordion-header" id="heading${idx}"><button class="accordion-button ${idx===0?'':'collapsed'} fw-bold text-dark bg-light rounded" type="button" data-bs-toggle="collapse" data-bs-target="#col${idx}"><i class="fas fa-folder-open text-primary me-2"></i> ${mapel} <span class="badge bg-danger ms-2">${grouped[mapel].length} Riwayat</span></button></h2><div id="col${idx}" class="accordion-collapse collapse ${idx===0?'show':''}" data-bs-parent="#accHistory"><div class="accordion-body p-0"><ul class="list-group list-group-flush">`;
+                h += `<div class="accordion-item border-0 border-bottom mb-2"><h2 class="accordion-header" id="heading${idx}"><button class="accordion-button ${idx===0?'':'collapsed'} fw-bold text-navy bg-light rounded" type="button" data-bs-toggle="collapse" data-bs-target="#col${idx}"><i class="fas fa-folder-open text-primary me-2"></i> ${mapel} <span class="badge bg-navy ms-2">${grouped[mapel].length} Riwayat</span></button></h2><div id="col${idx}" class="accordion-collapse collapse ${idx===0?'show':''}" data-bs-parent="#accHistory"><div class="accordion-body p-0"><ul class="list-group list-group-flush">`;
                 grouped[mapel].forEach(r => {
-                    let score = r.ShowStats === 'Yes' || r.ShowStats === 'Aktif' ? `<span class="badge bg-success rounded-pill px-3 fs-6">${r.Nilai}</span>` : `<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i> Menunggu Guru</span>`;
+                    let score = r.ShowStats === 'Yes' || r.ShowStats === 'Aktif' ? `<span class="badge bg-navy rounded-pill px-3 fs-6">${r.Nilai}</span>` : `<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i> Menunggu Guru</span>`;
                     h += `<li class="list-group-item d-flex justify-content-between align-items-center p-3"><div><h6 class="fw-bold mb-1">${r.Judul}</h6><small class="text-muted"><i class="fas fa-calendar-alt me-1"></i>Dikirim: ${r.WaktuSubmit}</small></div><div>${score}</div></li>`;
                 });
                 h += `</ul></div></div></div>`;
@@ -2008,7 +2016,7 @@ function renderContent(page) {
             h += `</div>`;
         }
     }
-    else { h += `<div class="alert alert-warning text-center py-4 rounded-4">Memuat Halaman...</div>`; }
+    else { h += `<div class="alert alert-info text-center py-4 rounded-4">Memuat Halaman...</div>`; }
 
     area.html(h);
 }
@@ -2022,8 +2030,8 @@ function openMapelFolder(mapelName) {
     (gData.materials || []).forEach(m => {
         let mp = m.Mapel || m.mapel; let mJudul = m.Judul || m.judul; let mTipe = m.Tipe || m.tipe;
         if(mp === mapelName) {
-            let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-success' : 'fa-file-alt text-primary'));
-            let badgeLink = mTipe === 'link_tugas' ? '<span class="badge bg-success ms-2">Tugas Website</span>' : '';
+            let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-info' : 'fa-file-alt text-primary'));
+            let badgeLink = mTipe === 'link_tugas' ? '<span class="badge bg-info text-dark ms-2">Tugas Website</span>' : '';
             matHtml += `<div class="d-flex justify-content-between align-items-center bg-white border p-3 rounded-4 shadow-sm mb-2">
                 <div class="fw-bold text-dark"><i class="fas ${icon} me-2 fs-5"></i> ${mJudul} ${badgeLink}</div>
                 <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="lihatMateri('${encodeURIComponent(JSON.stringify(m))}')">Buka</button>
@@ -2053,10 +2061,10 @@ function openMapelFolder(mapelName) {
             
             exmHtml += `<div class="d-flex justify-content-between align-items-center bg-white border p-3 rounded-4 shadow-sm mb-2">
                             <div>
-                                <div class="fw-bold text-dark"><i class="fas fa-edit text-danger me-2 fs-5"></i> ${eJudul}</div>
+                                <div class="fw-bold text-dark"><i class="fas fa-edit text-primary me-2 fs-5"></i> ${eJudul}</div>
                                 ${infoWaktu}
                             </div> 
-                            <button class="btn btn-sm ${btnState === 'disabled' ? 'btn-secondary' : 'btn-danger'} rounded-pill px-3 fw-bold" onclick="startExam('${eId}')" ${btnState}>${btnText}</button>
+                            <button class="btn btn-sm ${btnState === 'disabled' ? 'btn-secondary' : 'btn-navy'} rounded-pill px-3 fw-bold" onclick="startExam('${eId}')" ${btnState}>${btnText}</button>
                         </div>`;
         }
     });
@@ -2065,11 +2073,11 @@ function openMapelFolder(mapelName) {
     if(!exmHtml) exmHtml = '<p class="text-muted small">Belum ada evaluasi CBT untuk mata pelajaran ini.</p>';
 
     Swal.fire({
-        title: `<div class="text-start border-bottom pb-2 mb-3"><span class="badge bg-success mb-2">MATA PELAJARAN</span><h3 class="fw-bold m-0">${mapelName}</h3></div>`,
+        title: `<div class="text-start border-bottom pb-2 mb-3"><span class="badge bg-navy mb-2">MATA PELAJARAN</span><h3 class="fw-bold m-0 text-navy">${mapelName}</h3></div>`,
         html: `<div class="text-start">
-                  <h6 class="fw-bold text-primary mb-3"><i class="fas fa-book-open me-2"></i>Materi, Modul &amp; Link Tugas Eksternal</h6>
+                  <h6 class="fw-bold text-navy mb-3"><i class="fas fa-book-open me-2 text-info"></i>Materi, Modul &amp; Link Tugas Eksternal</h6>
                   <div class="mb-4">${matHtml}</div>
-                  <h6 class="fw-bold text-danger mb-3"><i class="fas fa-pencil-alt me-2"></i>Kuis &amp; Ulangan (CBT)</h6>
+                  <h6 class="fw-bold text-primary mb-3"><i class="fas fa-pencil-alt me-2"></i>Kuis &amp; Ulangan (CBT)</h6>
                   <div>${exmHtml}</div>
                </div>`,
         width: '800px', showCloseButton: true, showConfirmButton: false
@@ -2204,14 +2212,13 @@ function loadQList() {
     google.script.run.withSuccessHandler(qs => {
         let html = ''; lastQuestionNum = 0; currentQuestionsData = qs || [];
         let topActions = `<div class="d-flex justify-content-end mb-3 gap-2 flex-wrap bg-white p-3 rounded-4 shadow-sm border">
-            <button class="btn btn-outline-info shadow-sm rounded-pill px-4 fw-bold" onclick="downloadQuestionTemplate()"><i class="fas fa-file-excel me-2"></i> Template Excel</button>
-            <label class="btn btn-outline-success shadow-sm m-0 rounded-pill px-4 fw-bold"><i class="fas fa-upload me-2"></i> Upload Excel <input type="file" hidden accept=".xlsx,.xls" onchange="handleUploadQuestionsExcel(event)"></label>
+            <button class="btn btn-outline-info text-dark shadow-sm rounded-pill px-4 fw-bold" onclick="downloadQuestionTemplate()"><i class="fas fa-file-excel me-2"></i> Template Excel</button>
+            <label class="btn btn-outline-primary shadow-sm m-0 rounded-pill px-4 fw-bold"><i class="fas fa-upload me-2"></i> Upload Excel <input type="file" hidden accept=".xlsx,.xls" onchange="handleUploadQuestionsExcel(event)"></label>
             <button class="btn btn-info text-white shadow-sm rounded-pill px-4 fw-bold" onclick="previewAllQ()"><i class="fas fa-desktop me-2"></i> Preview Soal</button>
-            <button class="btn btn-primary shadow-sm rounded-pill px-4 fw-bold" onclick="downloadAllQ()"><i class="fas fa-file-pdf me-2"></i> Download HTML/PDF</button>
+            <button class="btn btn-navy shadow-sm rounded-pill px-4 fw-bold" onclick="downloadAllQ()"><i class="fas fa-file-pdf me-2"></i> Download HTML/PDF</button>
         </div>`;
         
         if (qs && qs.length > 0) {
-            // Deteksi duplikat QID atau Nomor Soal dalam ujian ini
             const qidSet = new Set(); const numSet = new Set(); const dupNotes = [];
             qs.forEach(q => {
                 const qid = q.QID || q.qid;
@@ -2237,7 +2244,6 @@ function loadQList() {
 
 function generateQHTML(q) {
     let inp = '';
-    const qId = q.QID || q.qid || '';
     const qTipe = String(q.Tipe || q.tipe || 'PGS');
     const qNomor = q.Nomor || q.nomor || '';
     const qSkor = q.Skor || q.skor || 0;
@@ -2251,7 +2257,7 @@ function generateQHTML(q) {
 
     if (qTipe === 'PGKK') {
         inp = `<table style="width:100%; border-collapse: collapse; margin-top:15px; background:white;" border="1">
-                <thead><tr style="background:#f8f9fa;"><th style="padding:10px; text-align:left;">PERNYATAAN</th><th width="15%" style="padding:10px; text-align:center;">BENAR</th><th width="15%" style="padding:10px; text-align:center;">SALAH</th></tr></thead><tbody>`;
+                <thead><tr style="background:#eff6ff;"><th style="padding:10px; text-align:left;">PERNYATAAN</th><th width="15%" style="padding:10px; text-align:center;">BENAR</th><th width="15%" style="padding:10px; text-align:center;">SALAH</th></tr></thead><tbody>`;
         opts.forEach((o, x) => {
             let k = keys[x] || '';
             inp += `<tr><td style="padding:10px;">${o}</td><td style="padding:10px; text-align:center;"><input type="radio" ${k === 'B' ? 'checked' : ''}></td><td style="padding:10px; text-align:center;"><input type="radio" ${k === 'S' ? 'checked' : ''}></td></tr>`;
@@ -2264,28 +2270,28 @@ function generateQHTML(q) {
                     ${opts.map(t => `<div style="border:2px solid #e2e8f0; padding:10px; border-radius:8px; background:#fff;">${t}</div>`).join('')}
                 </div>
                 <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
-                    <div style="font-weight:bold; font-size:13px; color:#15803d;">Pasangan Kunci Kanan:</div>
-                    ${keys.map(t => `<div style="border:2px solid #bbf7d0; padding:10px; border-radius:8px; background:#f0fdf4;">${t}</div>`).join('')}
+                    <div style="font-weight:bold; font-size:13px; color:#153370;">Pasangan Kunci Kanan:</div>
+                    ${keys.map(t => `<div style="border:2px solid #bae6fd; padding:10px; border-radius:8px; background:#f0f9ff;">${t}</div>`).join('')}
                 </div>
                </div>`;
     } else if (qTipe.includes('PG')) {
         const cleanKeys = keys.map(k => String(k).trim());
         opts.forEach(o => {
             const isKey = cleanKeys.includes(String(o).trim());
-            inp += `<label style="display:flex; align-items:center; border:${isKey ? '2px solid #16a34a' : '1px solid #e2e8f0'}; padding:12px 15px; margin-bottom:10px; border-radius:8px; background:${isKey ? '#f0fdf4' : '#fff'};">
+            inp += `<label style="display:flex; align-items:center; border:${isKey ? '2px solid #153370' : '1px solid #e2e8f0'}; padding:12px 15px; margin-bottom:10px; border-radius:8px; background:${isKey ? '#eff6ff' : '#fff'};">
                         <input type="${qTipe === 'PGK' ? 'checkbox' : 'radio'}" ${isKey ? 'checked' : ''} style="margin-right:15px; transform:scale(1.3);">
                         <div style="flex-grow:1; margin:0;">${o}</div>
-                        ${isKey ? `<span style="background:#16a34a; color:#fff; font-size:11px; padding:3px 10px; border-radius:12px; font-weight:bold; margin-left:10px;">Kunci</span>` : ''}
+                        ${isKey ? `<span style="background:#153370; color:#fff; font-size:11px; padding:3px 10px; border-radius:12px; font-weight:bold; margin-left:10px;">Kunci</span>` : ''}
                     </label>`;
         });
     } else {
         inp = `<textarea style="width:100%; padding:15px; border:1px solid #e2e8f0; border-radius:8px;" rows="3" placeholder="Area jawaban uraian siswa..."></textarea>
-               ${keys.length > 0 ? `<div style="margin-top:8px; font-size:13px; color:#15803d; background:#f0fdf4; padding:8px 12px; border-radius:6px; border:1px solid #bbf7d0;"><b>Kata Kunci / Referensi Penilaian:</b> ${keys.join(', ')}</div>` : ''}`;
+               ${keys.length > 0 ? `<div style="margin-top:8px; font-size:13px; color:#153370; background:#eff6ff; padding:8px 12px; border-radius:6px; border:1px solid #bfdbfe;"><b>Kata Kunci / Referensi Penilaian:</b> ${keys.join(', ')}</div>` : ''}`;
     }
 
-    return `<div style="font-family: 'Poppins', Arial, sans-serif; padding:15px; margin-bottom:15px; background:#fff; border-radius:12px; border:1px solid #e2e8f0; text-align:left;">
+    return `<div style="font-family: 'Poppins', Arial, sans-serif; padding:15px; margin-bottom:15px; background:#fff; border-radius:12px; border:1px solid #dbeafe; text-align:left;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                    <span style="background:#064e3b; color:white; padding:5px 15px; border-radius:15px; font-size:13px; font-weight:bold;">Soal No. ${qNomor} (${qTipe})</span>
+                    <span style="background:#153370; color:white; padding:5px 15px; border-radius:15px; font-size:13px; font-weight:bold;">Soal No. ${qNomor} (${qTipe})</span>
                     <span style="font-size:13px; color:#64748b; font-weight:bold;">Skor: ${qSkor}</span>
                 </div>
                 <div style="margin-bottom:15px; font-size:16px; line-height:1.6; word-wrap: break-word; color:#1e293b;">${cleanedQuestion}</div>
@@ -2302,9 +2308,9 @@ function previewAllQ() {
 
     let htmlContent = listSoal.map(q => generateQHTML(q)).join('');
     Swal.fire({
-        title: `<span class="fs-5 fw-bold text-primary"><i class="fas fa-desktop me-2"></i>Preview Seluruh Soal (${listSoal.length} Nomor)</span>`,
-        html: `<div style="max-height: 72vh; overflow-y: auto; padding: 10px; background: #f8fafc; border-radius: 10px;">${htmlContent}</div>`,
-        width: '900px', showCloseButton: true, confirmButtonText: 'Tutup Preview', confirmButtonColor: '#064e3b',
+        title: `<span class="fs-5 fw-bold text-navy"><i class="fas fa-desktop me-2"></i>Preview Seluruh Soal (${listSoal.length} Nomor)</span>`,
+        html: `<div style="max-height: 72vh; overflow-y: auto; padding: 10px; background: #f4f7fb; border-radius: 10px;">${htmlContent}</div>`,
+        width: '900px', showCloseButton: true, confirmButtonText: 'Tutup Preview', confirmButtonColor: '#153370',
         didOpen: () => applyMathJax()
     });
 }
@@ -2351,11 +2357,11 @@ function renderQuestionBlock(q, idx) {
     <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden q-block" id="block-${uid}" data-id="${uid}" data-q-obj="${safeJson}">
         <div class="card-header bg-light d-flex justify-content-between align-items-center py-3 border-0">
             <div>
-                <span class="badge bg-primary rounded-pill px-3 py-2 shadow-sm fs-6">Soal No. ${nomor}</span>
-                <span class="badge bg-secondary ms-2">${qTipe}</span>
+                <span class="badge bg-navy rounded-pill px-3 py-2 shadow-sm fs-6">Soal No. ${nomor}</span>
+                <span class="badge bg-info text-dark ms-2">${qTipe}</span>
             </div>
             <div>
-                <button class="btn btn-sm btn-outline-dark me-2 rounded-pill px-3 fw-bold" onclick="toggleEditQ('${uid}')"><i class="fas fa-edit me-1"></i> Edit</button>
+                <button class="btn btn-sm btn-outline-primary me-2 rounded-pill px-3 fw-bold" onclick="toggleEditQ('${uid}')"><i class="fas fa-edit me-1"></i> Edit</button>
                 <button class="btn btn-sm btn-outline-danger rounded-circle px-2 shadow-sm" onclick="deleteQBlock('${uid}')"><i class="fas fa-trash"></i></button>
             </div>
         </div>
@@ -2371,8 +2377,8 @@ function renderQuestionBlock(q, idx) {
                     </div>
                     <label class="small fw-bold text-muted mb-2">Teks Pertanyaan</label>
                     <textarea id="sn-${uid}" name="text">${textTanya}</textarea>
-                    <div class="card mt-4 bg-light border-0 rounded-4 shadow-sm"><div class="card-body p-4"><label class="small fw-bold text-primary mb-3"><i class="fas fa-check-circle me-1"></i> Area Jawaban &amp; Kunci</label><div id="ans-area-${uid}"></div></div></div>
-                    <div class="text-end mt-4"><button type="button" class="btn btn-secondary me-2 rounded-pill px-4" onclick="toggleEditQ('${uid}')">Batal / Tutup</button><button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm"><i class="fas fa-save me-1"></i> Simpan Soal</button></div>
+                    <div class="card mt-4 bg-light border-0 rounded-4 shadow-sm"><div class="card-body p-4"><label class="small fw-bold text-navy mb-3"><i class="fas fa-check-circle me-1"></i> Area Jawaban &amp; Kunci</label><div id="ans-area-${uid}"></div></div></div>
+                    <div class="text-end mt-4"><button type="button" class="btn btn-secondary me-2 rounded-pill px-4" onclick="toggleEditQ('${uid}')">Batal / Tutup</button><button type="submit" class="btn btn-navy rounded-pill px-4 fw-bold shadow-sm"><i class="fas fa-save me-1"></i> Simpan Soal</button></div>
                 </form>
             </div>
         </div>
@@ -2414,7 +2420,7 @@ function renderAnsFields(uid, type) {
     
     if (type === 'PGS' || type === 'PGK') { 
         const inputType = type === 'PGS' ? 'radio' : 'checkbox';
-        h = `<button type="button" class="btn btn-primary btn-sm mb-3 rounded-pill px-3 shadow-sm" onclick="addOptRow('${uid}', '${inputType}')"><i class="fas fa-plus"></i> Tambah Opsi Baru</button><div id="opts-wrap-${uid}">`; 
+        h = `<button type="button" class="btn btn-navy btn-sm mb-3 rounded-pill px-3 shadow-sm" onclick="addOptRow('${uid}', '${inputType}')"><i class="fas fa-plus"></i> Tambah Opsi Baru</button><div id="opts-wrap-${uid}">`; 
         if(opts.length) opts.forEach(o => h+=genOptRow(uid, inputType, o, keys.map(k=>k.trim()).includes(o.trim())?'checked':''));
         else h+=genOptRow(uid, inputType); h+='</div>'; 
     } else if (type === 'PGKK') { 
@@ -2430,7 +2436,7 @@ function renderAnsFields(uid, type) {
     $(`#ans-area-${uid} .summernote-opt`).summernote(snConfig); 
 }
 
-function genOptRow(uid, type, val='', checked='') { return `<div class="d-flex align-items-start mb-3 ans-row gap-3 bg-white p-3 rounded-3 border shadow-sm"><div class="mt-2 text-center"><input type="${type}" name="k_${uid}" class="form-check-input" style="width: 25px; height: 25px;" ${checked}><br><small class="text-success fw-bold">KUNCI</small></div><div class="flex-grow-1"><textarea class="summernote-opt">${val}</textarea></div><button type="button" class="btn btn-outline-danger mt-1 rounded-circle shadow-sm" onclick="removeOptRow(this)"><i class="fas fa-times"></i></button></div>`; }
+function genOptRow(uid, type, val='', checked='') { return `<div class="d-flex align-items-start mb-3 ans-row gap-3 bg-white p-3 rounded-3 border shadow-sm"><div class="mt-2 text-center"><input type="${type}" name="k_${uid}" class="form-check-input" style="width: 25px; height: 25px;" ${checked}><br><small class="text-navy fw-bold">KUNCI</small></div><div class="flex-grow-1"><textarea class="summernote-opt">${val}</textarea></div><button type="button" class="btn btn-outline-danger mt-1 rounded-circle shadow-sm" onclick="removeOptRow(this)"><i class="fas fa-times"></i></button></div>`; }
 function genPGKKRow(q='', k='B') { return `<tr><td><textarea class="summernote-opt pgkk-q">${q}</textarea></td><td class="text-center align-middle"><select class="form-select bg-light border-0 fw-bold text-primary pgkk-k"><option value="B" ${k=='B'?'selected':''}>BENAR</option><option value="S" ${k=='S'?'selected':''}>SALAH</option></select></td><td class="text-center align-middle"><button class="btn btn-danger btn-sm rounded-circle" onclick="$(this).closest('tr').remove()"><i class="fas fa-times"></i></button></td></tr>`; }
 function genMatchRow(l='', r='') { return `<tr><td><textarea class="summernote-opt match-l">${l}</textarea></td><td><textarea class="summernote-opt match-r">${r}</textarea></td><td class="text-center align-middle"><button class="btn btn-danger btn-sm rounded-circle" onclick="$(this).closest('tr').remove()"><i class="fas fa-times"></i></button></td></tr>`; }
 
@@ -2448,7 +2454,6 @@ function saveQBlock(uid) {
     const id = form.find('input[name="id"]').val(); 
     let opts=[], keys=[];
 
-    // Deteksi nomor ganda lokal pada ujian yang sama
     const dupNum = currentQuestionsData.find(q => Number(q.Nomor) === num && String(q.QID) !== String(id));
     if (dupNum) {
         return Swal.fire('Nomor Soal Ganda!', `Nomor urut soal ${num} sudah dipakai pada ujian ini. Gunakan nomor lain.`, 'error');
@@ -2477,7 +2482,7 @@ function saveQBlock(uid) {
             toast('success','Soal Berhasil Disimpan!');
             const newData={QID:res.id, Tipe:type, Pertanyaan:text, Options:JSON.stringify(opts), Key:JSON.stringify(keys), Skor:score, Nomor:num};
             $(`#block-${uid}`).attr('data-q-obj', encodeURIComponent(JSON.stringify(newData))).find('input[name="id"]').val(res.id);
-            $(`#block-${uid} .q-preview`).html('<b><i class="fas fa-check text-success"></i> Data Soal Tersimpan Sempurna</b>');
+            $(`#block-${uid} .q-preview`).html('<b><i class="fas fa-check text-primary"></i> Data Soal Tersimpan Sempurna</b>');
             toggleEditQ(uid);
             const existingIdx = currentQuestionsData.findIndex(q => String(q.QID) === String(res.id));
             if (existingIdx !== -1) currentQuestionsData[existingIdx] = newData;
@@ -2507,14 +2512,13 @@ function startExam(eid) {
         <li><b>DILARANG</b> membuka aplikasi lain, tab baru, atau split layar (3x pelanggaran = kirim otomatis).</li>
         </ul>
     </div>`;
-    Swal.fire({ title: 'Siap Memulai Ujian?', html: rules, icon: 'info', showCancelButton: true, confirmButtonText: '<i class="fas fa-play me-1"></i> SETUJU &amp; MULAI', confirmButtonColor: '#064e3b' }).then(r => {
+    Swal.fire({ title: 'Siap Memulai Ujian?', html: rules, icon: 'info', showCancelButton: true, confirmButtonText: '<i class="fas fa-play me-1"></i> SETUJU &amp; MULAI', confirmButtonColor: '#153370' }).then(r => {
         if(r.isConfirmed) {
             if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(() => {}); }
             showLoad(true);
             google.script.run.withSuccessHandler(res => {
                 showLoad(false);
                 if(res.status === 'success') {
-                    // Jika tidak ada cache jawaban sebelumnya untuk exam ini, inisialisasi bersih
                     const existingExam = JSON.parse(localStorage.getItem('cbt_active_exam') || '{}');
                     const isSameSession = existingExam && String(existingExam.id) === String(eid) && String(existingExam.userId) === String(user.ID);
                     if (!isSameSession) {
@@ -2622,7 +2626,6 @@ function runExam(qs, dur, isResume) {
     clearInterval(autosaveInterval);
 }
 
-// Logika Menjodohkan Interaktif + Simpan ke LocalStorage
 function matchClick(qIdx, side, itemIdx, el, qid) {
     if (!matchSelection[qIdx]) matchSelection[qIdx] = {};
     if (side === 'l') {
@@ -2675,7 +2678,7 @@ function drawLines(qIdx) {
             const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             line.setAttribute('x1', x1); line.setAttribute('y1', y1);
             line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-            line.setAttribute('stroke', '#15803d'); line.setAttribute('stroke-width', '3');
+            line.setAttribute('stroke', '#153370'); line.setAttribute('stroke-width', '3');
             svg.appendChild(line);
         }
     });
@@ -2708,9 +2711,9 @@ function resetMatch(qIdx, qid) {
 
 function pulseCacheIndicator() {
     const badge = $('#cache-sync-badge');
-    badge.html('<i class="fas fa-check-circle me-1"></i> Tersimpan di Browser').removeClass('bg-success').addClass('bg-info text-dark');
+    badge.html('<i class="fas fa-check-circle me-1"></i> Tersimpan di Browser').removeClass('bg-primary').addClass('bg-info text-dark');
     setTimeout(() => {
-        badge.html('<i class="fas fa-hdd me-1"></i> Tersimpan di Perangkat').removeClass('bg-info text-dark').addClass('bg-success');
+        badge.html('<i class="fas fa-hdd me-1"></i> Tersimpan di Perangkat').removeClass('bg-info text-dark').addClass('bg-primary');
     }, 900);
 }
 
@@ -2804,14 +2807,14 @@ function submitExamButton(force = false) {
     const activeState = JSON.parse(localStorage.getItem('cbt_active_exam') || '{}');
     const reqToken = activeState.token && activeState.token !== '-' ? String(activeState.token).trim().toUpperCase() : "";
     let inputPlace = reqToken ? 'Ketik Token Kirim...' : 'Ketik kata SELESAI...';
-    let msgHtml = `<h4 class="mb-3 text-center">Terjawab: <b class="text-success">${answeredCount}</b> / <b>${totalQ}</b> soal</h4>`;
+    let msgHtml = `<h4 class="mb-3 text-center">Terjawab: <b class="text-navy">${answeredCount}</b> / <b>${totalQ}</b> soal</h4>`;
     if(reqToken) { msgHtml += '<div class="alert alert-info small"><i class="fas fa-lock me-1"></i> Silakan masukkan <b>Token Kirim Jawaban</b>:</div>'; } 
-    else { msgHtml += '<div class="alert alert-warning small"><i class="fas fa-exclamation-triangle me-1"></i> Pastikan semua soal terjawab.<br>Ketik kata <b>SELESAI</b> di bawah ini untuk mengirim ke database:</div>'; }
+    else { msgHtml += '<div class="alert alert-info small"><i class="fas fa-info-circle me-1"></i> Pastikan semua soal terjawab.<br>Ketik kata <b>SELESAI</b> di bawah ini untuk mengirim ke database:</div>'; }
     
     Swal.fire({
         title: 'Konfirmasi Pengiriman', html: `<div class="text-start">${msgHtml}</div>`, input: 'text', inputAttributes: { autocapitalize: 'characters', autocomplete: 'off' },
         inputPlaceholder: inputPlace, icon: 'question', showCancelButton: true, allowOutsideClick: false, allowEscapeKey: false,
-        confirmButtonText: '<i class="fas fa-paper-plane me-1"></i> Ya, Kirim Sekarang', cancelButtonText: 'Batal', confirmButtonColor: '#064e3b',
+        confirmButtonText: '<i class="fas fa-paper-plane me-1"></i> Ya, Kirim Sekarang', cancelButtonText: 'Batal', confirmButtonColor: '#153370',
         preConfirm: (inputValue) => {
             let val = (inputValue || '').trim().toUpperCase();
             if (reqToken) { if (val !== reqToken) { Swal.showValidationMessage('Token Kirim Salah!'); return false; } } 
@@ -2847,7 +2850,6 @@ function processSubmission(retryCount = 0) {
     
     google.script.run.withSuccessHandler((res) => {
         examSubmitting = false; btn.prop('disabled', false).html(originalText);
-        // Pastikan server benar-benar memverifikasi penyimpanan record di tabel Results
         if (res && res.status === 'success' && res.verified === true) {
             localStorage.removeItem('cbt_active_exam');
             localStorage.removeItem(`ANS_${user.ID}_${activeExamId}`);
@@ -2856,14 +2858,13 @@ function processSubmission(retryCount = 0) {
             $('body').removeClass('exam-mode'); try { document.exitFullscreen().catch(()=>{}) } catch (e) {};
             Swal.fire({
                 title: 'Tersimpan & Terverifikasi!',
-                html: `<div class="mb-3 text-success" style="font-size: 4.5rem;"><i class="fas fa-check-circle"></i></div>
+                html: `<div class="mb-3 text-primary" style="font-size: 4.5rem;"><i class="fas fa-check-circle"></i></div>
                        <h5 class="fw-bold">Jawaban Benar-Benar Tersimpan di Database</h5>
                        <p class="small text-muted mb-1">Kode Bukti Simpan: <code class="fw-bold text-dark">${res.resultId || '-'}</code></p>
                        <p class="text-muted mt-2">Terima kasih, ${user.Nama}. Anda akan kembali ke beranda.</p>`,
-                confirmButtonText: 'KEMBALI KE BERANDA', confirmButtonColor: '#064e3b', allowOutsideClick: false, allowEscapeKey: false
+                confirmButtonText: 'KEMBALI KE BERANDA', confirmButtonColor: '#153370', allowOutsideClick: false, allowEscapeKey: false
             }).then(() => { $('#view-exam').addClass('hidden'); $('#view-dashboard').removeClass('hidden'); loadPage('siswa-home'); });
         } else {
-            // Jangan hapus cache jika verifikasi database gagal
             isExamFinished = false;
             Swal.fire({
                 title: 'Belum Terverifikasi di Database!',
@@ -2895,9 +2896,6 @@ function decodeHTML(htmlText) {
     return txt.value;
 }
 
-// ======================================================
-// ROUTING HALAMAN DASHBOARD
-// ======================================================
 function loadPage(page) {
     clearInterval(timerInt); clearInterval(monitorInterval); clearInterval(autosaveInterval); disableSecurity();
     $('#view-exam').addClass('hidden'); $('#view-dashboard').removeClass('hidden'); $('body').removeClass('exam-mode');
