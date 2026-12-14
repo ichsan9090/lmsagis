@@ -1176,15 +1176,44 @@ function renderRecapRows(data) {
         h = `<tr><td colspan="${isAdmin ? 7 : 6}" class="text-muted py-4">Data tidak ditemukan atau belum ada data masuk.</td></tr>`;
     } else {
         data.forEach(r => {
+            // Deteksi soal koreksi manual (Uraian/Essay/Isian) & hitung khusus PG yang benar
+            let hasUraian = Boolean(r.hasUraian);
+            let pgBenar = (r.pgBenar !== undefined && r.pgBenar !== null) ? Number(r.pgBenar) : 0;
+
+            if (r.Detail && (r.hasUraian === undefined || r.pgBenar === undefined)) {
+                try {
+                    const dArr = typeof r.Detail === 'string' ? JSON.parse(r.Detail) : r.Detail;
+                    if (Array.isArray(dArr)) {
+                        pgBenar = 0;
+                        dArr.forEach(item => {
+                            const tipe = String(item.t || '').trim().toUpperCase();
+                            if (tipe.includes('URAIAN') || tipe.includes('ESSAY') || tipe.includes('ISIAN')) {
+                                hasUraian = true;
+                            } else if (tipe.startsWith('PG')) {
+                                const skor = Number(item.s || 0);
+                                const maks = Number(item.m || 0);
+                                if (tipe === 'PGS' && skor > 0) {
+                                    pgBenar++;
+                                } else if ((tipe === 'PGK' || tipe === 'PGKK') && skor > 0 && (maks === 0 || skor >= maks * 0.99)) {
+                                    pgBenar++;
+                                }
+                            }
+                        });
+                    }
+                } catch(e) {}
+            }
+
             recapDataStore[r.ResultID] = {
                 resultId: r.ResultID,
                 examId: r.ExamID || r.examid || '',
                 detail: r.Detail,
-                nama: r.NamaSiswa,
+                nama: r.NamaSiswa || '-',
                 kelas: r.KelasSiswa || '-',
-                ujian: r.JudulUjian,
-                mapel: r.Mapel,
-                nilai: r.TotalNilai,
+                ujian: r.JudulUjian || '-',
+                mapel: r.Mapel || '-',
+                nilai: r.TotalNilai ?? 0,
+                hasUraian: hasUraian,
+                pgBenar: pgBenar,
                 pembuat: r.PembuatNama || user.Nama
             };
             
@@ -1195,7 +1224,14 @@ function renderRecapRows(data) {
                 displayNilai = `<span class="badge bg-secondary rounded-pill px-3"><i class="fas fa-lock me-1"></i> Menunggu Rilis</span>`;
                 actionBtn = `<button class="btn btn-sm btn-outline-secondary rounded-pill px-3 me-1" title="Akses Dikunci Admin" disabled><i class="fas fa-lock"></i></button>`;
             } else {
-                displayNilai = `<span class="badge bg-navy rounded-pill px-3 fs-6">${r.TotalNilai}</span>`;
+                const pgInfoHtml = hasUraian
+                    ? `<div class="small fw-bold text-navy mt-1" style="font-size: 11px;"><i class="fas fa-check-circle text-info me-1"></i>PG Benar : ${pgBenar} Soal</div>`
+                    : '';
+
+                displayNilai = `
+                    <span class="badge bg-navy rounded-pill px-3 fs-6">${r.TotalNilai ?? 0}</span>
+                    ${pgInfoHtml}
+                `;
                 actionBtn = `
                     <button class="btn btn-sm btn-info text-white fw-bold rounded-pill px-3 me-1 shadow-sm" onclick="editNilai('${r.ResultID}')" title="Lihat Semua Jawaban & Koreksi Uraian"><i class="fas fa-edit me-1"></i>Koreksi / Edit</button>
                     <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="printRecap('${r.ResultID}')" title="Cetak Rincian"><i class="fas fa-print"></i></button>
@@ -1204,10 +1240,10 @@ function renderRecapRows(data) {
 
             h += `<tr>
                     ${isAdmin ? `<td><input type="checkbox" class="form-check-input check-recap" value="${r.ResultID}" onchange="toggleBulkDeleteBtn()"></td>` : ''}
-                    <td class="small text-muted">${r.WaktuSubmit}</td>
-                    <td class="text-start fw-bold">${r.NamaSiswa}</td>
+                    <td class="small text-muted">${r.WaktuSubmit || '-'}</td>
+                    <td class="text-start fw-bold">${r.NamaSiswa || '-'}</td>
                     <td>${r.KelasSiswa || '-'} &bull; <small class="text-muted">${r.SekolahSiswa || SCHOOL_BRAND}</small></td>
-                    <td><span class="badge bg-light text-navy border me-1">${r.Mapel}</span> ${r.JudulUjian}</td>
+                    <td><span class="badge bg-light text-navy border me-1">${r.Mapel || '-'}</span> ${r.JudulUjian || '-'}</td>
                     <td>${displayNilai}</td>
                     <td>
                         ${actionBtn}
@@ -1220,7 +1256,6 @@ function renderRecapRows(data) {
     $('#recap-tbody').html(h);
     if(isAdmin) { $('#check-all-recap').prop('checked', false); toggleBulkDeleteBtn(); }
 }
-
 function editNilai(rid) {
     const rec = recapDataStore[rid];
     if (!rec) return Swal.fire('Error', 'Data hasil ujian tidak ditemukan.', 'error');
