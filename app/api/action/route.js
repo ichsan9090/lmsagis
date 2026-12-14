@@ -18,6 +18,44 @@ function shuffleArray(arr) {
   return a;
 }
 
+// Helper: Cek keberadaan soal isian/uraian & hitung jumlah PG yang benar saja
+function computePgStats(detailStr, examQuestions = []) {
+  let detailArr = [];
+  try { detailArr = JSON.parse(detailStr || '[]'); } catch (e) { detailArr = []; }
+  if (!Array.isArray(detailArr)) detailArr = [];
+
+  const isManualType = (t) => {
+    const up = String(t || '').trim().toUpperCase();
+    return up.includes('URAIAN') || up.includes('ESSAY') || up.includes('ISIAN');
+  };
+
+  const hasUraian =
+    examQuestions.some(q => isManualType(q.Tipe || q.tipe)) ||
+    detailArr.some(d => isManualType(d.t));
+
+  let pgBenar = 0;
+
+  detailArr.forEach(item => {
+    const matchedQ = examQuestions.find(
+      q => (item.qid && String(q.QID || q.qid) === String(item.qid)) ||
+           Number(q.Nomor || q.nomor) === Number(item.i)
+    );
+    const tipe = String(item.t || (matchedQ ? (matchedQ.Tipe || matchedQ.tipe) : '')).trim().toUpperCase();
+    if (!tipe.startsWith('PG')) return; // Hanya tipe PG saja (PGS, PGK, PGKK)
+
+    const skor = Number(item.s || 0);
+    const maks = Number(item.m || (matchedQ ? (matchedQ.Skor || matchedQ.skor) : 0));
+
+    if (tipe === 'PGS') {
+      if (skor > 0) pgBenar++;
+    } else {
+      if (skor > 0 && (maks === 0 || skor >= maks * 0.99)) pgBenar++;
+    }
+  });
+
+  return { hasUraian, pgBenar };
+}
+
 export async function POST(req) {
   try {
     const { action, args } = await req.json();
@@ -25,7 +63,7 @@ export async function POST(req) {
     // ==========================================
     // 0. AUDIT DETEKSI DINI DUPLIKAT & RESET CACHE
     // ==========================================
-    if (action === 'checkDatabaseDuplicates') {
+    if (action === 'checkSystemDuplicates' || action === 'checkDatabaseDuplicates') {
       const dupUserId = await turso.execute(
         "SELECT COALESCE(ID, id) AS val, COUNT(*) AS cnt FROM Users GROUP BY COALESCE(ID, id) HAVING COUNT(*) > 1"
       );
@@ -45,13 +83,21 @@ export async function POST(req) {
         examIds: dupExamId.rows.map(r => ({ value: r.val, count: Number(r.cnt) })),
         questionIds: dupQid.rows.map(r => ({ value: r.val, count: Number(r.cnt) }))
       };
-      const totalIssues =
-        report.userIds.length +
-        report.usernames.length +
-        report.examIds.length +
-        report.questionIds.length;
 
-      return NextResponse.json({ status: 'success', hasDuplicates: totalIssues > 0, totalIssues, report });
+      const duplicates = [
+        ...report.userIds.map(x => ({ type: 'UserID Ganda', value: x.value, detail: `Ditemukan ${x.count} data dengan UserID sama` })),
+        ...report.usernames.map(x => ({ type: 'Username Ganda', value: x.value, detail: `Ditemukan ${x.count} akun dengan Username sama` })),
+        ...report.examIds.map(x => ({ type: 'ExamID Ganda', value: x.value, detail: `Ditemukan ${x.count} ujian dengan ExamID sama` })),
+        ...report.questionIds.map(x => ({ type: 'ID Soal (QID) Ganda', value: x.value, detail: `Ditemukan ${x.count} soal dengan QID sama` }))
+      ];
+
+      return NextResponse.json({
+        status: 'success',
+        hasDuplicates: duplicates.length > 0,
+        totalIssues: duplicates.length,
+        duplicates,
+        report
+      });
     }
 
     if (action === 'sysResetCache') {
@@ -66,7 +112,6 @@ export async function POST(req) {
       let inserted = 0;
       let skippedDuplicates = [];
 
-      // Ambil semua username yang sudah ada untuk cek duplikat cepat
       const existingUsers = await turso.execute("SELECT LOWER(TRIM(COALESCE(Username, username))) AS uname FROM Users");
       const existingSet = new Set(existingUsers.rows.map(r => r.uname));
 
@@ -104,12 +149,7 @@ export async function POST(req) {
         msg += ` Peringatan: ${skippedDuplicates.length} username ganda dilewati (${skippedDuplicates.slice(0, 5).join(', ')}${skippedDuplicates.length > 5 ? ', ...' : ''}).`;
       }
 
-      return NextResponse.json({
-        status: 'success',
-        msg,
-        inserted,
-        skippedDuplicates
-      });
+      return NextResponse.json({ status: 'success', msg, inserted, skippedDuplicates });
     }
 
     if (action === 'adminManageUser') {
@@ -125,7 +165,6 @@ export async function POST(req) {
           return NextResponse.json({ status: 'error', msg: 'Username / NISN, Password, dan Nama Lengkap wajib diisi!' });
         }
 
-        // Cek duplikat Username (case-insensitive)
         const cekDupUser = await turso.execute({
           sql: "SELECT COALESCE(ID, id) AS ID, COALESCE(Nama, nama) AS Nama FROM Users WHERE LOWER(TRIM(COALESCE(Username, username))) = LOWER(TRIM(?)) AND COALESCE(ID, id) != ?",
           args: [cleanUsername, id]
@@ -138,7 +177,6 @@ export async function POST(req) {
           });
         }
 
-        // Cek apakah ID sudah ada
         const cekId = await turso.execute({
           sql: "SELECT COALESCE(ID, id) AS ID FROM Users WHERE ID = ? OR id = ?",
           args: [id, id]
@@ -180,7 +218,7 @@ export async function POST(req) {
     }
 
     if (action === 'adminBulkUploadPhotos') {
-      const photos = args[0] || []; // [{ username, b64 }]
+      const photos = args[0] || [];
       let updated = 0;
       for (const p of photos) {
         const res = await turso.execute({
@@ -209,7 +247,7 @@ export async function POST(req) {
     }
 
     // ==========================================
-    // 2. DASHBOARD & DATA UTAMA
+    // 2. DASHBOARD & DATA UTAMA (+ PG BENAR UNTUK SOAL ISIAN/URAIAN)
     // ==========================================
     if (action === 'getDashboardData') {
       const [role, userId, kelas, sekolah] = args;
@@ -252,6 +290,7 @@ export async function POST(req) {
                        COALESCE(r.ExamID, r.examid) as ExamID,
                        COALESCE(r.WaktuSubmit, r.waktusubmit) as WaktuSubmit,
                        COALESCE(r.TotalNilai, r.totalnilai) as Nilai,
+                       COALESCE(r.Detail, r.detail) as Detail,
                        COALESCE(e.Judul, e.judul) as Judul,
                        COALESCE(e.Mapel, e.mapel) as Mapel,
                        COALESCE(e.AllowDownloadR, e.allowdownloadr) as AllowDownloadR,
@@ -260,11 +299,11 @@ export async function POST(req) {
                        COALESCE(r.Pelanggaran, r.pelanggaran) as Pelanggaran
                 FROM Results r
                 JOIN Exams e ON (r.ExamID = e.ExamID OR r.examid = e.examid)
-                WHERE (r.SiswaID = ? OR r.siswaid = ?) AND LOWER(COALESCE(e.Mapel, e.mapel)) != 'survey'`,
+                WHERE (r.SiswaID = ? OR r.siswaid = ?) AND LOWER(COALESCE(e.Mapel, e.mapel)) != 'survey'
+                ORDER BY r.rowid DESC`,
           args: [userId, userId]
         });
 
-        // Hitung berapa kali siswa sudah mengerjakan tiap ujian
         const finishCountMap = {};
         history.rows.forEach(h => {
           const eid = String(h.ExamID);
@@ -303,7 +342,26 @@ export async function POST(req) {
           );
         });
 
-        output.history = history.rows;
+        // Ambil metadata soal per ujian untuk mendeteksi soal Uraian/Isian & menghitung PG Benar
+        const allQsRes = await turso.execute(
+          "SELECT COALESCE(QID, qid) as QID, COALESCE(ExamID, examid) as ExamID, COALESCE(Nomor, nomor) as Nomor, COALESCE(Tipe, tipe) as Tipe, COALESCE(Skor, skor) as Skor FROM Questions"
+        );
+        const qsByExam = {};
+        allQsRes.rows.forEach(q => {
+          const eid = String(q.ExamID);
+          if (!qsByExam[eid]) qsByExam[eid] = [];
+          qsByExam[eid].push(q);
+        });
+
+        output.history = history.rows.map(row => {
+          const examQs = qsByExam[String(row.ExamID)] || [];
+          const { hasUraian, pgBenar } = computePgStats(row.Detail, examQs);
+          return {
+            ...row,
+            hasUraian,
+            pgBenar
+          };
+        });
       }
 
       return NextResponse.json({ status: 'success', data: output });
@@ -469,10 +527,7 @@ export async function POST(req) {
 
       return NextResponse.json({
         status: 'success',
-        data: {
-          result: resultData,
-          questions: qs.rows
-        }
+        data: { result: resultData, questions: qs.rows }
       });
     }
 
@@ -491,14 +546,27 @@ export async function POST(req) {
     }
 
     if (action === 'adminUpdateResultScore') {
-      await turso.execute({ sql: "UPDATE Results SET TotalNilai = ? WHERE ResultID = ? OR resultid = ?", args: [args[1], args[0], args[0]] });
-      return NextResponse.json({ status: 'success', msg: 'Nilai berhasil diedit!' });
+      const [rid, newScore, updatedDetail] = args;
+      const numericScore = Math.round((Number(newScore) || 0) * 100) / 100;
+      if (updatedDetail !== undefined && updatedDetail !== null) {
+        const detailStr = typeof updatedDetail === 'string' ? updatedDetail : JSON.stringify(updatedDetail);
+        await turso.execute({
+          sql: "UPDATE Results SET TotalNilai = ?, Detail = ? WHERE ResultID = ? OR resultid = ?",
+          args: [numericScore, detailStr, rid, rid]
+        });
+      } else {
+        await turso.execute({
+          sql: "UPDATE Results SET TotalNilai = ? WHERE ResultID = ? OR resultid = ?",
+          args: [numericScore, rid, rid]
+        });
+      }
+      return NextResponse.json({ status: 'success', msg: `Koreksi & nilai baru (${numericScore}) berhasil disimpan!` });
     }
 
     // ==========================================
-    // 6. ANALISIS BUTIR SOAL (PER UJIAN & KELAS)
+    // 6. ANALISIS BUTIR SOAL (SINKRON DENGAN index.html)
     // ==========================================
-    if (action === 'getItemAnalysis') {
+    if (action === 'getItemAnalysisData' || action === 'getItemAnalysis') {
       const [examId, kelasFilter, role, sekolah] = args;
       if (!examId) return NextResponse.json({ status: 'error', msg: 'Pilih ujian terlebih dahulu.' });
 
@@ -518,11 +586,11 @@ export async function POST(req) {
                     WHERE (r.ExamID = ? OR r.examid = ?)`;
       let pArgs = [examId, examId];
 
-      if (String(role).toLowerCase() === 'guru' && sekolah) {
+      if (role && String(role).toLowerCase() === 'guru' && sekolah) {
         sqlRes += " AND LOWER(TRIM(COALESCE(u.Sekolah, u.sekolah))) = LOWER(TRIM(?))";
         pArgs.push(sekolah);
       }
-      if (kelasFilter && kelasFilter !== 'ALL') {
+      if (kelasFilter && kelasFilter !== 'ALL' && String(kelasFilter).trim() !== '') {
         sqlRes += " AND LOWER(TRIM(COALESCE(u.Kelas, u.kelas))) = LOWER(TRIM(?))";
         pArgs.push(kelasFilter);
       }
@@ -530,7 +598,6 @@ export async function POST(req) {
       const resultsRes = await turso.execute({ sql: sqlRes, args: pArgs });
       const totalPeserta = resultsRes.rows.length;
 
-      // Ambil daftar kelas unik yang mengikuti ujian ini
       const allKelasRes = await turso.execute({
         sql: `SELECT DISTINCT COALESCE(u.Kelas, u.kelas) AS Kelas
               FROM Results r
@@ -552,43 +619,43 @@ export async function POST(req) {
         const tipe = q.Tipe || q.tipe || 'PGS';
         const maxSkor = Number(q.Skor || q.skor || 10);
         const pertanyaan = q.Pertanyaan || q.pertanyaan || '';
+        const cuplikan = String(pertanyaan).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95) || '-';
 
         let benar = 0;
         let salah = 0;
         let sumSkor = 0;
 
         parsedResults.forEach(pr => {
-          // Cocokkan berdasarkan QID terlebih dahulu, lalu fallback nomor urut
           const entry = pr.parsedDetail.find(
             d => (d.qid && String(d.qid) === String(qid)) || (!d.qid && Number(d.i) === nomor)
           );
           const got = entry ? Number(entry.s || 0) : 0;
           sumSkor += got;
 
-          // Kriteria Benar: untuk PGS harus penuh, untuk PGK/PGKK/Menjodohkan/Uraian >= 70% skor maksimal
           const threshold = tipe === 'PGS' ? maxSkor * 0.99 : maxSkor * 0.7;
           if (maxSkor > 0 && got >= threshold) benar++;
           else salah++;
         });
 
         const indeksP = totalPeserta > 0 ? benar / totalPeserta : 0;
+        const indeksPRounded = Math.round(indeksP * 100) / 100;
         const persenBenar = Math.round(indeksP * 1000) / 10;
         const avgSkor = totalPeserta > 0 ? Math.round((sumSkor / totalPeserta) * 100) / 100 : 0;
 
-        let tingkatKesukaran = 'Belum Ada Data';
+        let kesukaran = 'Belum Ada Data';
         let kelayakan = 'Belum Ada Data';
         let catatan = '-';
 
         if (totalPeserta > 0) {
-          if (indeksP > 0.70) tingkatKesukaran = 'Mudah';
-          else if (indeksP >= 0.30) tingkatKesukaran = 'Sedang';
-          else tingkatKesukaran = 'Sulit';
+          if (indeksP > 0.70) kesukaran = 'Mudah';
+          else if (indeksP >= 0.30) kesukaran = 'Sedang';
+          else kesukaran = 'Sulit';
 
           if (indeksP >= 0.30 && indeksP <= 0.70) {
             kelayakan = 'Layak';
             catatan = 'Soal proporsional, baik untuk dipertahankan.';
           } else if ((indeksP >= 0.15 && indeksP < 0.30) || (indeksP > 0.70 && indeksP <= 0.85)) {
-            kelayakan = 'Layak (Evaluasi)';
+            kelayakan = 'Layak';
             catatan = indeksP > 0.70 ? 'Cenderung mudah, dapat dipertahankan.' : 'Cenderung sulit, periksa kejelasan soal.';
           } else {
             kelayakan = 'Tidak Layak';
@@ -597,6 +664,17 @@ export async function POST(req) {
         }
 
         return {
+          // Format lowercase untuk index.html
+          nomor,
+          tipe,
+          cuplikan,
+          benar,
+          salah,
+          indeksP: indeksPRounded,
+          kesukaran,
+          kelayakan,
+          catatan,
+          // Format PascalCase (kompatibilitas mundur)
           QID: qid,
           Nomor: nomor,
           Tipe: tipe,
@@ -606,9 +684,9 @@ export async function POST(req) {
           Benar: benar,
           Salah: salah,
           PersenBenar: persenBenar,
-          IndeksP: Math.round(indeksP * 100) / 100,
+          IndeksP: indeksPRounded,
           RataSkor: avgSkor,
-          TingkatKesukaran: tingkatKesukaran,
+          TingkatKesukaran: kesukaran,
           Kelayakan: kelayakan,
           Catatan: catatan
         };
@@ -616,6 +694,9 @@ export async function POST(req) {
 
       return NextResponse.json({
         status: 'success',
+        classes: availableClasses,
+        totalPeserta,
+        items,
         data: {
           exam: examRes.rows[0] || {},
           totalPeserta,
@@ -691,7 +772,6 @@ export async function POST(req) {
         return NextResponse.json({ status: 'error', verified: false, msg: 'Identitas siswa atau ujian tidak valid.' });
       }
 
-      // Idempotency & batas pengerjaan check
       const examRes = await turso.execute({ sql: "SELECT LimitTries, limittries FROM Exams WHERE ExamID=? OR examid=?", args: [eid, eid] });
       const limitTries = examRes.rows.length > 0 ? Number(examRes.rows[0].LimitTries || examRes.rows[0].limittries || 1) : 1;
 
@@ -761,7 +841,6 @@ export async function POST(req) {
               scoreEarned = (correctPairs / keys.length) * maxSkor;
             }
           } else if (type === 'Uraian') {
-            // Skor awal otomatis berbasis kata kunci (dapat dikoreksi manual oleh Guru/Admin)
             const studentTxt = String(ansVal).toLowerCase();
             const cleanKeys = keys.map(k => String(k).trim().toLowerCase()).filter(Boolean);
             if (cleanKeys.length > 0 && studentTxt.trim() !== '') {
@@ -796,7 +875,6 @@ export async function POST(req) {
         args: [resultId, uid, eid, finalScore100, JSON.stringify(detailLog), violations > 0 ? `Pelanggaran: ${violations}x` : '-', waktu]
       });
 
-      // VERIFIKASI READ-BACK: Pastikan baris benar-benar tersimpan di Turso
       const verify = await turso.execute({
         sql: "SELECT COALESCE(ResultID, resultid) AS ResultID, COALESCE(TotalNilai, totalnilai) AS TotalNilai FROM Results WHERE (ResultID = ? OR resultid = ?) AND (SiswaID = ? OR siswaid = ?) AND (ExamID = ? OR examid = ?)",
         args: [resultId, resultId, uid, uid, eid, eid]
@@ -842,7 +920,25 @@ export async function POST(req) {
       }
       sql += ` ORDER BY r.rowid DESC`;
       const results = await turso.execute({ sql, args: pArgs });
-      return NextResponse.json({ status: 'success', data: results.rows });
+
+      // Lampirkan juga hasUraian & pgBenar pada Rekap Hasil Ujian
+      const allQsRes = await turso.execute(
+        "SELECT COALESCE(QID, qid) as QID, COALESCE(ExamID, examid) as ExamID, COALESCE(Nomor, nomor) as Nomor, COALESCE(Tipe, tipe) as Tipe, COALESCE(Skor, skor) as Skor FROM Questions"
+      );
+      const qsByExam = {};
+      allQsRes.rows.forEach(q => {
+        const eid = String(q.ExamID);
+        if (!qsByExam[eid]) qsByExam[eid] = [];
+        qsByExam[eid].push(q);
+      });
+
+      const enriched = results.rows.map(row => {
+        const examQs = qsByExam[String(row.ExamID)] || [];
+        const { hasUraian, pgBenar } = computePgStats(row.Detail, examQs);
+        return { ...row, hasUraian, pgBenar };
+      });
+
+      return NextResponse.json({ status: 'success', data: enriched });
     }
 
     if (action === 'adminDeleteResult') {
