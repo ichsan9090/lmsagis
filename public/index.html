@@ -2007,7 +2007,41 @@ function renderContent(page) {
             for(let mapel in grouped) {
                 h += `<div class="accordion-item border-0 border-bottom mb-2"><h2 class="accordion-header" id="heading${idx}"><button class="accordion-button ${idx===0?'':'collapsed'} fw-bold text-navy bg-light rounded" type="button" data-bs-toggle="collapse" data-bs-target="#col${idx}"><i class="fas fa-folder-open text-primary me-2"></i> ${mapel} <span class="badge bg-navy ms-2">${grouped[mapel].length} Riwayat</span></button></h2><div id="col${idx}" class="accordion-collapse collapse ${idx===0?'show':''}" data-bs-parent="#accHistory"><div class="accordion-body p-0"><ul class="list-group list-group-flush">`;
                 grouped[mapel].forEach(r => {
-                    let score = r.ShowStats === 'Yes' || r.ShowStats === 'Aktif' ? `<span class="badge bg-navy rounded-pill px-3 fs-6">${r.Nilai}</span>` : `<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i> Menunggu Guru</span>`;
+                    // Deteksi apakah ujian memiliki soal Uraian/Isian & hitung jumlah PG yang benar saja
+                    let hasUraian = Boolean(r.hasUraian);
+                    let pgBenar = r.pgBenar !== undefined ? Number(r.pgBenar) : 0;
+
+                    if (r.Detail && (r.hasUraian === undefined || r.pgBenar === undefined)) {
+                        try {
+                            const dArr = typeof r.Detail === 'string' ? JSON.parse(r.Detail) : r.Detail;
+                            if (Array.isArray(dArr)) {
+                                pgBenar = 0;
+                                dArr.forEach(item => {
+                                    const tipe = String(item.t || '').trim().toUpperCase();
+                                    if (tipe === 'URAIAN' || tipe === 'ESSAY' || tipe === 'ISIAN') {
+                                        hasUraian = true;
+                                    } else if (tipe.startsWith('PG')) {
+                                        const skor = Number(item.s || 0);
+                                        const maks = Number(item.m || 0);
+                                        if (tipe === 'PGS' && skor > 0) pgBenar++;
+                                        else if ((tipe === 'PGK' || tipe === 'PGKK') && skor > 0 && (maks === 0 || skor >= maks)) pgBenar++;
+                                    }
+                                });
+                            }
+                        } catch(e) {}
+                    }
+
+                    const pgInfoHtml = hasUraian
+                        ? `<div class="small fw-bold text-navy mt-1" style="font-size: 12px;"><i class="fas fa-check-circle text-info me-1"></i>PG Benar : ${pgBenar} Soal</div>`
+                        : '';
+
+                    let score = (r.ShowStats === 'Yes' || r.ShowStats === 'Aktif')
+                        ? `<div class="text-end">
+                               <span class="badge bg-navy rounded-pill px-3 fs-6">${r.Nilai}</span>
+                               ${pgInfoHtml}
+                           </div>`
+                        : `<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i> Menunggu Guru</span>`;
+
                     h += `<li class="list-group-item d-flex justify-content-between align-items-center p-3"><div><h6 class="fw-bold mb-1">${r.Judul}</h6><small class="text-muted"><i class="fas fa-calendar-alt me-1"></i>Dikirim: ${r.WaktuSubmit}</small></div><div>${score}</div></li>`;
                 });
                 h += `</ul></div></div></div>`;
