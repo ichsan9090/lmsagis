@@ -55,9 +55,38 @@ function computePgStats(detailStr, examQuestions = []) {
 
   return { hasUraian, pgBenar };
 }
+let schemaColumnsReady = false;
 
+async function ensureCategoryColumns() {
+  if (schemaColumnsReady) return;
+  try {
+    const examCols = await turso.execute("PRAGMA table_info(Exams)");
+    const hasJenisUjian = examCols.rows.some(
+      c => String(c.name || '').toLowerCase() === 'jenisujian'
+    );
+    if (!hasJenisUjian) {
+      await turso.execute("ALTER TABLE Exams ADD COLUMN JenisUjian TEXT DEFAULT ''");
+    }
+
+    const matCols = await turso.execute("PRAGMA table_info(Materials)");
+    const hasJenisMateri = matCols.rows.some(
+      c => String(c.name || '').toLowerCase() === 'jenismateri'
+    );
+    if (!hasJenisMateri) {
+      await turso.execute("ALTER TABLE Materials ADD COLUMN JenisMateri TEXT DEFAULT ''");
+    }
+    schemaColumnsReady = true;
+  } catch (e) {
+    if (String(e.message || '').toLowerCase().includes('duplicate column')) {
+      schemaColumnsReady = true;
+    } else {
+      console.error('Schema migration warning:', e.message);
+    }
+  }
+}
 export async function POST(req) {
   try {
+    await ensureCategoryColumns();
     const { action, args } = await req.json();
 
     // ==========================================
@@ -375,17 +404,18 @@ export async function POST(req) {
       const isUpdate = Boolean(d.matId && String(d.matId).trim() !== '');
       const id = isUpdate ? String(d.matId).trim() : generateUniqueId('MAT');
       const dateNow = new Date().toISOString().split('T')[0];
+      const jenisMateri = String(d.jenisMateri || d.jenis || '').trim();
 
       const cek = await turso.execute({ sql: "SELECT MatID FROM Materials WHERE MatID = ? OR matid = ?", args: [id, id] });
       if (isUpdate && cek.rows.length > 0) {
         await turso.execute({
-          sql: "UPDATE Materials SET Judul=?, Mapel=?, TargetKelas=?, Tipe=?, Konten=? WHERE MatID=? OR matid=?",
-          args: [d.judul, d.mapel, d.kelas, d.tipe, d.konten, id, id]
+          sql: "UPDATE Materials SET Judul=?, Mapel=?, TargetKelas=?, Tipe=?, JenisMateri=?, Konten=? WHERE MatID=? OR matid=?",
+          args: [d.judul, d.mapel, d.kelas, d.tipe, jenisMateri, d.konten, id, id]
         });
       } else {
         await turso.execute({
-          sql: "INSERT INTO Materials (MatID, Mapel, TargetKelas, Judul, Tipe, Konten, Tanggal, PembuatID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-          args: [id, d.mapel, d.kelas, d.judul, d.tipe, d.konten, dateNow, d.userId]
+          sql: "INSERT INTO Materials (MatID, Mapel, TargetKelas, Judul, Tipe, JenisMateri, Konten, Tanggal, PembuatID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          args: [id, d.mapel, d.kelas, d.judul, d.tipe, jenisMateri, d.konten, dateNow, d.userId]
         });
       }
       return NextResponse.json({ status: 'success', msg: 'Materi / Modul berhasil disimpan!' });
@@ -403,20 +433,21 @@ export async function POST(req) {
       const d = args[0];
       const isUpdate = Boolean(d.examId && String(d.examId).trim() !== '');
       const id = isUpdate ? String(d.examId).trim() : generateUniqueId('EXM');
+      const jenisUjian = String(d.jenisUjian || d.jenis || '').trim();
 
       const cek = await turso.execute({ sql: "SELECT ExamID FROM Exams WHERE ExamID = ? OR examid = ?", args: [id, id] });
       if (isUpdate && cek.rows.length > 0) {
         await turso.execute({
-          sql: "UPDATE Exams SET Judul=?, Mapel=?, TargetKelas=?, Durasi=?, Token=?, StartDate=?, EndDate=?, LimitTries=?, ShowStats=?, RandomQ=?, AllowDownloadQ=?, AllowDownloadR=? WHERE ExamID=? OR examid=?",
-          args: [d.judul, d.mapel, d.targetKelas, d.durasi, d.token || '', d.start, d.end, d.limit || 1, d.showStats, d.randomQ, d.dlSoal, d.dlHasil, id, id]
+          sql: "UPDATE Exams SET Judul=?, Mapel=?, JenisUjian=?, TargetKelas=?, Durasi=?, Token=?, StartDate=?, EndDate=?, LimitTries=?, ShowStats=?, RandomQ=?, AllowDownloadQ=?, AllowDownloadR=? WHERE ExamID=? OR examid=?",
+          args: [d.judul, d.mapel, jenisUjian, d.targetKelas, d.durasi, d.token || '', d.start, d.end, d.limit || 1, d.showStats, d.randomQ, d.dlSoal, d.dlHasil, id, id]
         });
       } else {
         if (!isUpdate && cek.rows.length > 0) {
           return NextResponse.json({ status: 'error', msg: `DUPLIKAT TERDETEKSI! ExamID "${id}" sudah terdaftar.` });
         }
         await turso.execute({
-          sql: "INSERT INTO Exams (ExamID, Judul, Mapel, TargetKelas, Durasi, Token, StartDate, EndDate, LimitTries, ShowStats, RandomQ, AllowDownloadQ, AllowDownloadR, Status, PembuatID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Aktif', ?)",
-          args: [id, d.judul, d.mapel, d.targetKelas, d.durasi, d.token || '', d.start, d.end, d.limit || 1, d.showStats, d.randomQ, d.dlSoal, d.dlHasil, d.userId]
+          sql: "INSERT INTO Exams (ExamID, Judul, Mapel, JenisUjian, TargetKelas, Durasi, Token, StartDate, EndDate, LimitTries, ShowStats, RandomQ, AllowDownloadQ, AllowDownloadR, Status, PembuatID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Aktif', ?)",
+          args: [id, d.judul, d.mapel, jenisUjian, d.targetKelas, d.durasi, d.token || '', d.start, d.end, d.limit || 1, d.showStats, d.randomQ, d.dlSoal, d.dlHasil, d.userId]
         });
       }
       return NextResponse.json({ status: 'success', examId: id, msg: 'Jadwal Ujian berhasil disimpan!' });
@@ -908,6 +939,7 @@ export async function POST(req) {
                         COALESCE(u.Sekolah, u.sekolah) as SekolahSiswa,
                         COALESCE(e.Judul, e.judul) as JudulUjian,
                         COALESCE(e.Mapel, e.mapel) as Mapel,
+                        COALESCE(e.JenisUjian, '') as JenisUjian,
                         COALESCE(e.ShowStats, e.showstats) as ShowStats
                  FROM Results r
                  LEFT JOIN Users u ON (r.SiswaID = u.ID OR r.siswaid = u.id)
