@@ -113,6 +113,44 @@
             .btn-nav-exam { width: 100%; margin-bottom: 10px; }
             #btn-nav-container { flex-direction: column; }
         }
+        /* Folder Explorer Styling */
+        .folder-card {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            border: 1px solid #dbeafe !important;
+            background: #ffffff;
+        }
+        .folder-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(21, 51, 112, 0.12) !important;
+            border-color: var(--secondary) !important;
+        }
+        .folder-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            flex-shrink: 0;
+        }
+        .folder-breadcrumb-bar {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 10px 16px;
+        }
+        .folder-crumb-btn {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .folder-crumb-btn:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -244,32 +282,83 @@
 <div class="modal fade" id="modalExam" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-navy text-white"><h5 class="modal-title fw-bold">Konfigurasi Jadwal Ujian</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-navy text-white">
+                <h5 class="modal-title fw-bold">Konfigurasi Jadwal Ujian</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
             <div class="modal-body p-4">
                 <form id="frm-exam" onsubmit="event.preventDefault(); saveExam(); return false;" action="javascript:void(0);">
                     <input type="hidden" id="ex-id" name="examId">
-                    <div class="mb-3"><label class="small fw-bold text-muted">Judul Ujian</label><input type="text" name="judul" id="ex-judul" class="form-control" required></div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="small fw-bold text-muted">Mata Pelajaran</label><input type="text" name="mapel" id="ex-mapel" class="form-control" required></div>
-                        <div class="col-md-6"><label class="small fw-bold text-muted">Durasi (Menit)</label><input type="number" name="durasi" id="ex-durasi" class="form-control" required></div>
+                    <div class="mb-3">
+                        <label class="small fw-bold text-muted">Judul Ujian</label>
+                        <input type="text" name="judul" id="ex-judul" class="form-control" placeholder="Contoh: UH 1 Pecahan / PTS Semester Ganjil" required>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="small fw-bold text-muted">Waktu Mulai</label><input type="datetime-local" name="start" id="ex-start" class="form-control" required></div>
-                        <div class="col-md-6"><label class="small fw-bold text-muted">Waktu Selesai</label><input type="datetime-local" name="end" id="ex-end" class="form-control" required></div>
+                        <div class="col-md-5">
+                            <label class="small fw-bold text-muted">Mata Pelajaran</label>
+                            <input type="text" name="mapel" id="ex-mapel" class="form-control" placeholder="Contoh: Matematika, IPAS" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted">Jenis Ujian (Folder)</label>
+                            <input type="text" name="jenisUjian" id="ex-jenis" list="list-jenis-ujian" class="form-control" placeholder="Pilih / ketik jenis ujian..." required>
+                            <datalist id="list-jenis-ujian">
+                                <option value="Ulangan Harian (UH)">
+                                <option value="PTS / STS">
+                                <option value="PAS / SAS">
+                                <option value="Kuis / Latihan">
+                                <option value="Try Out">
+                                <option value="Remedial / Pengayaan">
+                                <option value="Tugas Evaluasi">
+                            </datalist>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="small fw-bold text-muted">Durasi (Menit)</label>
+                            <input type="number" name="durasi" id="ex-durasi" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted">Waktu Mulai</label>
+                            <input type="datetime-local" name="start" id="ex-start" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted">Waktu Selesai</label>
+                            <input type="datetime-local" name="end" id="ex-end" class="form-control" required>
+                        </div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
                             <label class="small fw-bold text-muted">Target Kelas</label>
-                            <div id="kelas-container"><input type="text" name="targetKelas" id="ex-kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" required></div>
+                            <div id="kelas-container">
+                                <input type="text" name="targetKelas" id="ex-kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" required>
+                            </div>
                         </div>
-                        <div class="col-md-4"><label class="small fw-bold text-muted">Limit Mengerjakan</label><input type="number" name="limit" id="ex-limit" class="form-control" value="1"></div>
-                        <div class="col-md-4"><label class="small fw-bold text-muted">Token Submit (Opsional)</label><input type="text" name="token" id="ex-token" class="form-control" placeholder="Kosongkan jika tak ada"></div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted">Limit Mengerjakan</label>
+                            <input type="number" name="limit" id="ex-limit" class="form-control" value="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted">Token Submit (Opsional)</label>
+                            <input type="text" name="token" id="ex-token" class="form-control" placeholder="Kosongkan jika tak ada">
+                        </div>
                     </div>
                     <div class="d-flex flex-wrap gap-4 mb-4 p-3 bg-light rounded-3 border">
-                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="showStats" id="ex-showStats" value="Yes"><label class="small fw-medium">Tampilkan Nilai ke Siswa</label></div>
-                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="randomQ" id="ex-randomQ" value="Yes"><label class="small fw-medium">Acak Soal</label></div>
-                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="dlSoal" id="ex-dlSoal" value="Yes"><label class="small fw-medium text-primary">Izinkan Download Soal</label></div>
-                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="dlHasil" id="ex-dlHasil" value="Yes"><label class="small fw-medium text-success">Izinkan Download Hasil</label></div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="showStats" id="ex-showStats" value="Yes">
+                            <label class="small fw-medium" for="ex-showStats">Tampilkan Nilai ke Siswa</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="randomQ" id="ex-randomQ" value="Yes">
+                            <label class="small fw-medium" for="ex-randomQ">Acak Soal</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="dlSoal" id="ex-dlSoal" value="Yes">
+                            <label class="small fw-medium text-primary" for="ex-dlSoal">Izinkan Download Soal</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="dlHasil" id="ex-dlHasil" value="Yes">
+                            <label class="small fw-medium text-success" for="ex-dlHasil">Izinkan Download Hasil</label>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-navy w-100 py-2 fw-bold rounded-3">SIMPAN JADWAL</button>
                 </form>
@@ -391,22 +480,46 @@
     </div>
 </div>
 
-<!-- MODAL MATERI & MODUL (DENGAN LINK TUGAS WEBSITE EKSTERNAL) -->
+<!-- MODAL MATERI & MODUL (DENGAN JENIS MATERI & LINK TUGAS WEBSITE EKSTERNAL) -->
 <div class="modal fade" id="modalMateri" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-navy text-white"><h5 class="modal-title fw-bold"><i class="fas fa-book-open me-2"></i>Kelola Materi, Modul & Link Tugas</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-navy text-white">
+                <h5 class="modal-title fw-bold"><i class="fas fa-book-open me-2"></i>Kelola Materi, Modul &amp; Link Tugas</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
             <div class="modal-body p-4">
                 <form id="frm-materi" onsubmit="event.preventDefault(); saveMateri(); return false;">
                     <input type="hidden" id="mat-id" name="matId">
-                    <div class="mb-3"><label class="small fw-bold">Judul Materi / Tugas</label><input type="text" id="mat-judul" class="form-control" placeholder="Contoh: Latihan Interaktif Quizizz / Liveworksheets" required></div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Judul Materi / Tugas</label>
+                        <input type="text" id="mat-judul" name="judul" class="form-control" placeholder="Contoh: Modul Bab 1 Pecahan / Latihan Interaktif Quizizz" required>
+                    </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="small fw-bold">Mata Pelajaran</label><input type="text" id="mat-mapel" class="form-control" required></div>
-                        <div class="col-md-6"><label class="small fw-bold">Target Kelas</label><input type="text" id="mat-kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" required></div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Mata Pelajaran</label>
+                            <input type="text" id="mat-mapel" name="mapel" class="form-control" placeholder="Contoh: Matematika, IPAS" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Target Kelas</label>
+                            <input type="text" id="mat-kelas" name="kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Jenis Materi / Modul (Folder)</label>
+                            <input type="text" id="mat-jenis" name="jenisMateri" list="list-jenis-materi" class="form-control" placeholder="Pilih / ketik jenis materi..." required>
+                            <datalist id="list-jenis-materi">
+                                <option value="Modul Pembelajaran">
+                                <option value="Materi Pokok / Ringkasan">
+                                <option value="Video Pembelajaran">
+                                <option value="LKPD / Lembar Kerja">
+                                <option value="Link Tugas Eksternal">
+                                <option value="Bahan Ajar PDF">
+                            </datalist>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="small fw-bold">Tipe Konten / Tugas</label>
-                        <select id="mat-tipe" class="form-select" onchange="toggleKontenInput()">
+                        <select id="mat-tipe" name="tipe" class="form-select" onchange="toggleKontenInput()">
                             <option value="teks">Tulis Teks / Artikel</option>
                             <option value="pdf">Link File PDF / Google Drive</option>
                             <option value="youtube">Link Video YouTube</option>
@@ -415,7 +528,7 @@
                     </div>
                     <div class="mb-3" id="mat-konten-area">
                         <label class="small fw-bold" id="mat-konten-label">Konten / Isi Materi</label>
-                        <textarea id="mat-konten" class="form-control" rows="4" required></textarea>
+                        <textarea id="mat-konten" name="konten" class="form-control" rows="4" required></textarea>
                         <small class="text-muted mt-1 d-block" id="mat-konten-hint">Tuliskan ringkasan materi atau instruksi belajar.</small>
                     </div>
                     <button type="submit" class="btn btn-navy w-100 py-2 fw-bold rounded-pill shadow-sm"><i class="fas fa-save me-2"></i>SIMPAN MATERI / TUGAS</button>
@@ -1078,95 +1191,627 @@ function downloadHTMLToPDF(filename, htmlContent) {
     win.document.write(html);
     win.document.close();
 }
+// ======================================================
+// ENGINE FOLDER BERTINGKAT (KELAS -> MAPEL -> JENIS)
+// ======================================================
+const folderState = {
+    materi: { mode: 'folder', kelas: null, mapel: null, jenis: null, search: '' },
+    ujian:  { mode: 'folder', kelas: null, mapel: null, jenis: null, search: '' },
+    rekap:  { mode: 'folder', kelas: null, mapel: null, jenis: null, search: '' }
+};
 
-// ======================================================
-// REKAP HASIL UJIAN & KOREKSI MANUAL URAIAN / ESSAY
-// ======================================================
+function splitTargetKelas(rawKelas) {
+    const raw = String(rawKelas || '').trim();
+    if (!raw) return ['Semua Kelas (All)'];
+    const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+    const out = [];
+    parts.forEach(p => {
+        const norm = /^(all|semua|semua kelas)$/i.test(p) ? 'Semua Kelas (All)' : p;
+        if (!out.includes(norm)) out.push(norm);
+    });
+    return out.length ? out : ['Semua Kelas (All)'];
+}
+
+function normalizeKelasSiswa(rawKelas) {
+    const k = String(rawKelas || '').trim();
+    return (!k || k === '-') ? 'Tanpa Kelas' : k;
+}
+
+function formatKelasTitle(kls) {
+    if (/^(semua kelas|tanpa kelas|kelas\s)/i.test(kls)) return kls;
+    return `Kelas ${kls}`;
+}
+
+function inferJenisUjian(obj) {
+    const explicit = String(obj.JenisUjian || obj.jenisujian || '').trim();
+    if (explicit) return explicit;
+    const judul = String(obj.Judul || obj.judul || obj.JudulUjian || '').trim();
+    if (/\b(pts|sts|tengah semester)\b/i.test(judul)) return 'PTS / STS';
+    if (/\b(pas|sas|uas|pat|akhir semester|akhir tahun)\b/i.test(judul)) return 'PAS / SAS';
+    if (/\b(uh|ph|ulangan harian|penilaian harian)\b/i.test(judul)) return 'Ulangan Harian (UH)';
+    if (/\b(kuis|quiz|latihan)\b/i.test(judul)) return 'Kuis / Latihan';
+    if (/\b(try\s?out|to)\b/i.test(judul)) return 'Try Out';
+    if (/\b(remedial|remidi|pengayaan)\b/i.test(judul)) return 'Remedial / Pengayaan';
+    return 'Ujian Umum';
+}
+
+function inferJenisMateri(m) {
+    const explicit = String(m.JenisMateri || m.jenismateri || '').trim();
+    if (explicit) return explicit;
+    const tipe = String(m.Tipe || m.tipe || '').toLowerCase();
+    if (tipe === 'pdf') return 'Bahan Ajar PDF';
+    if (tipe === 'youtube') return 'Video Pembelajaran';
+    if (tipe === 'link_tugas') return 'Link Tugas Eksternal';
+    if (tipe === 'teks') return 'Materi Pokok / Ringkasan';
+    return 'Modul Pembelajaran';
+}
+
+function sortNatural(arr) {
+    return [...arr].sort((a, b) => {
+        if (a === 'Semua Kelas (All)') return 1;
+        if (b === 'Semua Kelas (All)') return -1;
+        return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+    });
+}
+function openAddMateriModal() {
+    $('#frm-materi')[0].reset();
+    $('#mat-id').val('');
+    if (folderState.materi.mode === 'folder') {
+        if (folderState.materi.kelas) {
+            $('#mat-kelas').val(folderState.materi.kelas === 'Semua Kelas (All)' ? 'All' : folderState.materi.kelas);
+        }
+        if (folderState.materi.mapel) $('#mat-mapel').val(folderState.materi.mapel);
+        if (folderState.materi.jenis) $('#mat-jenis').val(folderState.materi.jenis);
+    }
+    toggleKontenInput();
+    $('#modalMateri').modal('show');
+}
+
+function saveMateri() {
+    const d = {
+        matId: $('#mat-id').val(),
+        judul: $('#mat-judul').val().trim(),
+        mapel: $('#mat-mapel').val().trim(),
+        kelas: $('#mat-kelas').val().trim(),
+        tipe: $('#mat-tipe').val(),
+        jenisMateri: $('#mat-jenis').val().trim(),
+        konten: $('#mat-konten').val().trim(),
+        userId: user.ID
+    };
+    showLoad(true);
+    google.script.run.withSuccessHandler(res => {
+        showLoad(false);
+        $('#modalMateri').modal('hide');
+        Swal.fire('Sukses', res.msg, 'success');
+        loadPage('admin-materi');
+    }).withFailureHandler(err => {
+        showLoad(false);
+        Swal.fire('Error', err.message, 'error');
+    }).adminSaveMaterial(d);
+}
+
+function editMateri(str) {
+    const m = JSON.parse(decodeURIComponent(str));
+    $('#mat-id').val(m.MatID || m.matid);
+    $('#mat-judul').val(m.Judul || m.judul);
+    $('#mat-mapel').val(m.Mapel || m.mapel);
+    $('#mat-kelas').val(m.TargetKelas || m.targetkelas);
+    $('#mat-tipe').val(m.Tipe || m.tipe);
+    $('#mat-jenis').val(m.JenisMateri || m.jenismateri || inferJenisMateri(m));
+    $('#mat-konten').val(m.Konten || m.konten);
+    toggleKontenInput();
+    $('#modalMateri').modal('show');
+}
+
+function renderMateriCardHTML(m) {
+    let mId = m.MatID || m.matid;
+    let mJudul = m.Judul || m.judul || '';
+    let mMapel = m.Mapel || m.mapel || '';
+    let mKelas = m.TargetKelas || m.targetkelas || '';
+    let mTipe = m.Tipe || m.tipe || '';
+    let mJenis = inferJenisMateri(m);
+    let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-info' : 'fa-file-alt text-primary'));
+    let labelTipe = mTipe === 'link_tugas' ? 'LINK TUGAS EKSTERNAL' : String(mTipe).toUpperCase();
+
+    return `<div class="col-md-6 col-lg-4 materi-card" data-judul="${mJudul.toLowerCase()} ${mMapel.toLowerCase()} ${mJenis.toLowerCase()}" data-kelas="${mKelas.toLowerCase()}">
+        <div class="card h-100 shadow-sm border-0 rounded-4 p-4">
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                <span class="badge bg-light text-navy border px-3 py-2 rounded-pill">${mMapel} | Kls ${mKelas}</span>
+                <span class="badge bg-info bg-opacity-25 text-navy px-3 py-2 rounded-pill">${mJenis}</span>
+            </div>
+            <h5 class="fw-bold mb-2">${mJudul}</h5>
+            <p class="small text-muted mb-4"><i class="fas ${icon} me-1"></i> Tipe: ${labelTipe}</p>
+            <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-navy flex-fill rounded-pill fw-bold shadow-sm" onclick="lihatMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-eye"></i> Buka</button>
+                <button class="btn btn-info flex-fill rounded-pill fw-bold shadow-sm text-white" onclick="editMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-edit"></i> Edit</button>
+                <button class="btn btn-outline-danger rounded-circle px-2 shadow-sm" onclick="hapusMateri('${mId}')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderAdminMateriView() {
+    const st = folderState.materi;
+    const isFolder = st.mode === 'folder';
+    const mats = gData.materials || [];
+    let uniqueKelasMat = [...new Set(mats.map(m => m.TargetKelas || m.targetkelas || ''))].filter(Boolean).sort();
+    let uniqueJudulMat = [...new Set(mats.map(m => m.Judul || m.judul || ''))].filter(Boolean).sort();
+
+    let h = `<div class="d-flex justify-content-between mb-3 flex-wrap gap-2 align-items-center">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h5 class="fw-bold text-navy mb-0"><i class="fas fa-book me-2 text-info"></i>Modul, Materi &amp; Link Tugas Eksternal</h5>
+                    <div class="btn-group btn-group-sm shadow-sm rounded-pill overflow-hidden">
+                        <button class="btn ${isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('materi', 'folder')"><i class="fas fa-folder me-1"></i> Folder</button>
+                        <button class="btn ${!isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('materi', 'flat')"><i class="fas fa-th-large me-1"></i> Semua</button>
+                    </div>
+                </div>
+                <button class="btn btn-navy rounded-pill px-4 shadow-sm fw-bold" onclick="openAddMateriModal()"><i class="fas fa-plus me-2"></i> Tambah Materi / Link Tugas</button>
+              </div>`;
+
+    if (isFolder) {
+        h += buildBreadcrumbHTML('materi', 'Jenis Materi');
+        h += `<div class="mb-3">
+                <input type="text" id="folder-search-materi" class="form-control bg-white border rounded-pill px-4 shadow-sm" value="${st.search || ''}" placeholder="Cari cepat judul modul, mapel, atau jenis materi di folder ini..." oninput="folderState.materi.search = this.value; renderAdminMateriBody();">
+              </div>
+              <div id="materi-folder-body"></div>`;
+        $('#content-area').html(h);
+        renderAdminMateriBody();
+    } else {
+        h += `<div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted ms-1">Cari Nama Modul / Tugas</label>
+                    <input type="text" id="filter-nama-materi" list="list-rekom-materi" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik judul modul atau mapel..." oninput="filterAdminMateri()">
+                    <datalist id="list-rekom-materi">${uniqueJudulMat.map(j => `<option value="${j}">`).join('')}</datalist>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
+                    <input type="text" id="filter-kelas-materi" list="list-rekom-kelas-materi" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Pilih atau ketik kelas..." oninput="filterAdminMateri()">
+                    <datalist id="list-rekom-kelas-materi">${uniqueKelasMat.map(k => `<option value="${k}">`).join('')}</datalist>
+                </div>
+              </div>
+              <div class="row g-4" id="admin-materi-list">
+                ${mats.length === 0 ? `<div class="col-12"><div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada materi atau link tugas diunggah.</div></div>` : mats.map(renderMateriCardHTML).join('')}
+              </div>`;
+        $('#content-area').html(h);
+    }
+}
+
+function renderAdminMateriBody() {
+    const st = folderState.materi;
+    const mats = gData.materials || [];
+    const q = (st.search || '').toLowerCase().trim();
+
+    // Filter sesuai level folder saat ini
+    const scoped = mats.filter(m => {
+        const klsList = splitTargetKelas(m.TargetKelas || m.targetkelas);
+        const mp = String(m.Mapel || m.mapel || 'Lainnya').trim();
+        const jn = inferJenisMateri(m);
+        if (st.kelas && !klsList.includes(st.kelas)) return false;
+        if (st.mapel && mp !== st.mapel) return false;
+        if (st.jenis && jn !== st.jenis) return false;
+        return true;
+    });
+
+    // Jika sedang mencari cepat, tampilkan langsung hasil pencarian
+    if (q) {
+        const matched = scoped.filter(m => {
+            const hay = `${m.Judul || m.judul || ''} ${m.Mapel || m.mapel || ''} ${m.TargetKelas || m.targetkelas || ''} ${inferJenisMateri(m)}`.toLowerCase();
+            return hay.includes(q);
+        });
+        const html = matched.length
+            ? `<div class="row g-4">${matched.map(renderMateriCardHTML).join('')}</div>`
+            : `<div class="alert alert-light border text-center py-4 rounded-4 text-muted">Tidak ada materi yang cocok dengan pencarian "<b>${st.search}</b>".</div>`;
+        $('#materi-folder-body').html(html);
+        return;
+    }
+
+    if (!scoped.length) {
+        $('#materi-folder-body').html(`<div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada materi/modul di folder ini. Klik tombol <b>Tambah Materi / Link Tugas</b> di atas untuk menambahkan.</div>`);
+        return;
+    }
+
+    // LEVEL 3: Sudah di dalam Kelas -> Mapel -> Jenis Materi
+    if (st.kelas && st.mapel && st.jenis) {
+        $('#materi-folder-body').html(`<div class="row g-4">${scoped.map(renderMateriCardHTML).join('')}</div>`);
+        return;
+    }
+
+    let html = `<div class="row g-3">`;
+    if (!st.kelas) {
+        // LEVEL 0: FOLDER KELAS
+        const groups = {};
+        scoped.forEach(m => {
+            splitTargetKelas(m.TargetKelas || m.targetkelas).forEach(kls => {
+                if (!groups[kls]) groups[kls] = { items: [], mapels: new Set() };
+                groups[kls].items.push(m);
+                groups[kls].mapels.add(String(m.Mapel || m.mapel || 'Lainnya').trim());
+            });
+        });
+        sortNatural(Object.keys(groups)).forEach(kls => {
+            const g = groups[kls];
+            html += buildFolderCardHTML({
+                title: formatKelasTitle(kls),
+                subtitle: 'Folder Kelas',
+                iconClass: 'fas fa-folder text-white',
+                iconBg: 'background: linear-gradient(135deg, #153370, #1d4ed8);',
+                badgesHtml: `<span class="badge bg-light text-navy border">${g.mapels.size} Mapel</span><span class="badge bg-info bg-opacity-25 text-navy">${g.items.length} Materi</span>`,
+                onClickCode: `navFolder('materi', 1, '${encodeURIComponent(kls)}')`
+            });
+        });
+    } else if (!st.mapel) {
+        // LEVEL 1: FOLDER MAPEL
+        const groups = {};
+        scoped.forEach(m => {
+            const mp = String(m.Mapel || m.mapel || 'Lainnya').trim();
+            if (!groups[mp]) groups[mp] = { items: [], jenisSet: new Set() };
+            groups[mp].items.push(m);
+            groups[mp].jenisSet.add(inferJenisMateri(m));
+        });
+        sortNatural(Object.keys(groups)).forEach(mp => {
+            const g = groups[mp];
+            html += buildFolderCardHTML({
+                title: mp,
+                subtitle: formatKelasTitle(st.kelas),
+                iconClass: 'fas fa-book-open text-white',
+                iconBg: 'background: linear-gradient(135deg, #0284c7, #38bdf8);',
+                badgesHtml: `<span class="badge bg-light text-primary border">${g.jenisSet.size} Jenis Materi</span><span class="badge bg-primary bg-opacity-10 text-primary">${g.items.length} File/Link</span>`,
+                onClickCode: `navFolder('materi', 2, '${encodeURIComponent(mp)}')`
+            });
+        });
+    } else {
+        // LEVEL 2: FOLDER JENIS MATERI
+        const groups = {};
+        scoped.forEach(m => {
+            const jn = inferJenisMateri(m);
+            if (!groups[jn]) groups[jn] = [];
+            groups[jn].push(m);
+        });
+        sortNatural(Object.keys(groups)).forEach(jn => {
+            html += buildFolderCardHTML({
+                title: jn,
+                subtitle: `${formatKelasTitle(st.kelas)} • ${st.mapel}`,
+                iconClass: 'fas fa-layer-group text-white',
+                iconBg: 'background: linear-gradient(135deg, #0e7490, #56c2cf);',
+                badgesHtml: `<span class="badge bg-light text-dark border">${groups[jn].length} Materi / Modul</span>`,
+                onClickCode: `navFolder('materi', 3, '${encodeURIComponent(jn)}')`
+            });
+        });
+    }
+    html += `</div>`;
+    $('#materi-folder-body').html(html);
+}
+    
+function setFolderMode(section, mode) {
+    folderState[section].mode = mode;
+    folderState[section].search = '';
+    if (section === 'materi') renderAdminMateriView();
+    else if (section === 'ujian') renderAdminUjianView();
+    else if (section === 'rekap') renderRecapTable();
+}
+
+function navFolder(section, level, encodedVal = '') {
+    const st = folderState[section];
+    const val = encodedVal ? decodeURIComponent(encodedVal) : null;
+    st.search = '';
+    if (level === 0) { st.kelas = null; st.mapel = null; st.jenis = null; }
+    else if (level === 1) { st.kelas = val; st.mapel = null; st.jenis = null; }
+    else if (level === 2) { st.mapel = val; st.jenis = null; }
+    else if (level === 3) { st.jenis = val; }
+
+    if (section === 'materi') renderAdminMateriView();
+    else if (section === 'ujian') renderAdminUjianView();
+    else if (section === 'rekap') renderRecapTable();
+}
+
+function goBackFolder(section) {
+    const st = folderState[section];
+    if (st.jenis) navFolder(section, 2, encodeURIComponent(st.mapel));
+    else if (st.mapel) navFolder(section, 1, encodeURIComponent(st.kelas));
+    else if (st.kelas) navFolder(section, 0);
+}
+
+function buildBreadcrumbHTML(section, jenisLabel) {
+    const st = folderState[section];
+    let crumbs = `<span class="folder-crumb-btn" onclick="navFolder('${section}', 0)"><i class="fas fa-folder-tree me-1 text-info"></i>Semua Kelas</span>`;
+    if (st.kelas) {
+        crumbs += ` <i class="fas fa-chevron-right mx-2 text-muted small"></i> `;
+        crumbs += st.mapel
+            ? `<span class="folder-crumb-btn" onclick="navFolder('${section}', 1, '${encodeURIComponent(st.kelas)}')">${formatKelasTitle(st.kelas)}</span>`
+            : `<span class="fw-bold text-dark">${formatKelasTitle(st.kelas)}</span>`;
+    }
+    if (st.mapel) {
+        crumbs += ` <i class="fas fa-chevron-right mx-2 text-muted small"></i> `;
+        crumbs += st.jenis
+            ? `<span class="folder-crumb-btn" onclick="navFolder('${section}', 2, '${encodeURIComponent(st.mapel)}')">${st.mapel}</span>`
+            : `<span class="fw-bold text-dark">${st.mapel}</span>`;
+    }
+    if (st.jenis) {
+        crumbs += ` <i class="fas fa-chevron-right mx-2 text-muted small"></i> <span class="badge bg-navy rounded-pill px-3 py-2">${jenisLabel}: ${st.jenis}</span>`;
+    }
+
+    return `
+    <div class="folder-breadcrumb-bar shadow-sm mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center flex-wrap">${crumbs}</div>
+        ${st.kelas ? `<button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="goBackFolder('${section}')"><i class="fas fa-arrow-left me-1"></i>Kembali</button>` : ''}
+    </div>`;
+}
+
+function buildFolderCardHTML({ title, subtitle, badgesHtml, iconClass, iconBg, onClickCode }) {
+    return `
+    <div class="col-sm-6 col-md-4 col-xl-3">
+        <div class="card h-100 rounded-4 shadow-sm folder-card p-3" onclick="${onClickCode}">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="folder-icon-wrap" style="${iconBg}">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h6 class="fw-bold text-dark mb-0 text-truncate" title="${title}">${title}</h6>
+                    <small class="text-muted">${subtitle}</small>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-auto pt-2 border-top">
+                ${badgesHtml}
+            </div>
+        </div>
+    </div>`;
+}
+    
+function getScopedRecapData() {
+    const st = folderState.rekap;
+    return (recapAllData || []).filter(r => {
+        if (st.mode !== 'folder') return true;
+        const kls = normalizeKelasSiswa(r.KelasSiswa);
+        const mp = String(r.Mapel || 'Umum').trim();
+        const jn = inferJenisUjian({ JenisUjian: r.JenisUjian, Judul: r.JudulUjian });
+        if (st.kelas && kls !== st.kelas) return false;
+        if (st.mapel && mp !== st.mapel) return false;
+        if (st.jenis && jn !== st.jenis) return false;
+        return true;
+    });
+}
+
 function renderRecapTable() {
+    const st = folderState.rekap;
     const isAdmin = String(user.Role).trim().toLowerCase() === 'admin';
-    let uniqueSekolah = [...new Set(recapAllData.map(r => r.SekolahSiswa || ''))].filter(Boolean);
-    let uniqueUjian = [...new Set(recapAllData.map(r => r.JudulUjian || ''))].filter(Boolean);
-    let uniqueKelas = [...new Set(recapAllData.map(r => r.KelasSiswa || ''))].filter(Boolean).sort();
+    const isFolder = st.mode === 'folder';
 
-    let h = `<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-chart-bar me-2"></i>Rekapitulasi Nilai &amp; Koreksi Jawaban</h5>
+    let h = `<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h5 class="fw-bold text-navy mb-0"><i class="fas fa-chart-bar me-2"></i>Rekapitulasi Nilai &amp; Koreksi Jawaban</h5>
+                    <div class="btn-group btn-group-sm shadow-sm rounded-pill overflow-hidden">
+                        <button class="btn ${isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('rekap', 'folder')"><i class="fas fa-folder me-1"></i> Folder</button>
+                        <button class="btn ${!isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('rekap', 'flat')"><i class="fas fa-list me-1"></i> Semua Data</button>
+                    </div>
+                </div>
                 <div>
                     ${isAdmin ? `<button class="btn btn-danger shadow-sm rounded-pill px-4 fw-bold me-2 hidden" id="btn-bulk-delete" onclick="bulkDeleteResults()"><i class="fas fa-trash me-2"></i> Hapus Terpilih</button>` : ''}
                     <button class="btn btn-outline-primary shadow-sm rounded-pill px-4 fw-bold me-2" onclick="downloadExcelRecap()"><i class="fas fa-file-excel me-2"></i> Unduh Excel</button>
                     <button class="btn btn-navy shadow-sm rounded-pill px-4 fw-bold" onclick="printFilteredRecap()"><i class="fas fa-print me-2"></i> Cetak PDF</button>
                 </div>
-             </div>
-             
-             <div class="row g-2 mb-3 p-3 bg-white rounded-4 shadow-sm border">
-                <div class="col-md-3">
-                    <label class="small fw-bold text-muted ms-1">Cari Nama Siswa</label>
-                    <input type="text" id="filter-nama" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik nama..." onkeyup="applyFilterRecap()">
-                </div>
-                <div class="col-md-3">
-                    <label class="small fw-bold text-muted ms-1">Filter Sekolah</label>
-                    <select id="filter-sekolah" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
-                        <option value="">Semua Sekolah</option>
-                        ${uniqueSekolah.map(s => `<option value="${s}">${s}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
-                    <select id="filter-kelas" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
-                        <option value="">Semua Kelas</option>
-                        ${uniqueKelas.map(k => `<option value="${k}">${k}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="small fw-bold text-muted ms-1">Filter Ujian</label>
-                    <select id="filter-ujian" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
-                        <option value="">Semua Ujian</option>
-                        ${uniqueUjian.map(u => `<option value="${u}">${u}</option>`).join('')}
-                    </select>
-                </div>
-             </div>
-
-             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 text-center">
-                            <thead class="table-light">
-                                <tr>
-                                    ${isAdmin ? `<th width="50"><input type="checkbox" class="form-check-input" id="check-all-recap" onchange="toggleAllRecap(this)"></th>` : ''}
-                                    <th>Waktu Submit</th>
-                                    <th class="text-start">Nama Siswa</th>
-                                    <th>Kelas &amp; Sekolah</th>
-                                    <th>Mapel / Ujian</th>
-                                    <th>Nilai</th>
-                                    <th>Aksi &amp; Koreksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="recap-tbody"></tbody>
-                        </table>
-                    </div>
-                </div>
              </div>`;
-    
+
+    if (isFolder) {
+        h += buildBreadcrumbHTML('rekap', 'Jenis Ujian');
+    }
+
+    const scopedData = getScopedRecapData();
+    window.currentFilteredData = scopedData;
+
+    // Jika mode folder dan belum masuk sampai level Jenis Ujian -> Tampilkan kartu folder
+    if (isFolder && (!st.kelas || !st.mapel || !st.jenis)) {
+        if (!scopedData.length) {
+            h += `<div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada data hasil ujian pada folder ini.</div>`;
+        } else {
+            h += `<div class="row g-3">`;
+            if (!st.kelas) {
+                // LEVEL 0: FOLDER KELAS
+                const groups = {};
+                scopedData.forEach(r => {
+                    const k = normalizeKelasSiswa(r.KelasSiswa);
+                    if (!groups[k]) groups[k] = { items: [], mapels: new Set() };
+                    groups[k].items.push(r);
+                    groups[k].mapels.add(String(r.Mapel || 'Umum').trim());
+                });
+                sortNatural(Object.keys(groups)).forEach(kls => {
+                    const g = groups[kls];
+                    h += buildFolderCardHTML({
+                        title: formatKelasTitle(kls),
+                        subtitle: 'Folder Kelas',
+                        iconClass: 'fas fa-folder text-white',
+                        iconBg: 'background: linear-gradient(135deg, #153370, #1d4ed8);',
+                        badgesHtml: `<span class="badge bg-light text-navy border">${g.mapels.size} Mapel</span><span class="badge bg-info bg-opacity-25 text-navy">${g.items.length} Hasil</span>`,
+                        onClickCode: `navFolder('rekap', 1, '${encodeURIComponent(kls)}')`
+                    });
+                });
+            } else if (!st.mapel) {
+                // LEVEL 1: FOLDER MAPEL
+                const groups = {};
+                scopedData.forEach(r => {
+                    const mp = String(r.Mapel || 'Umum').trim();
+                    if (!groups[mp]) groups[mp] = { items: [], jenisSet: new Set() };
+                    groups[mp].items.push(r);
+                    groups[mp].jenisSet.add(inferJenisUjian({ JenisUjian: r.JenisUjian, Judul: r.JudulUjian }));
+                });
+                sortNatural(Object.keys(groups)).forEach(mp => {
+                    const g = groups[mp];
+                    h += buildFolderCardHTML({
+                        title: mp,
+                        subtitle: formatKelasTitle(st.kelas),
+                        iconClass: 'fas fa-book-open text-white',
+                        iconBg: 'background: linear-gradient(135deg, #0284c7, #38bdf8);',
+                        badgesHtml: `<span class="badge bg-light text-primary border">${g.jenisSet.size} Jenis Ujian</span><span class="badge bg-primary bg-opacity-10 text-primary">${g.items.length} Hasil</span>`,
+                        onClickCode: `navFolder('rekap', 2, '${encodeURIComponent(mp)}')`
+                    });
+                });
+            } else {
+                // LEVEL 2: FOLDER JENIS UJIAN
+                const groups = {};
+                scopedData.forEach(r => {
+                    const jn = inferJenisUjian({ JenisUjian: r.JenisUjian, Judul: r.JudulUjian });
+                    if (!groups[jn]) groups[jn] = { items: [], examSet: new Set() };
+                    groups[jn].items.push(r);
+                    groups[jn].examSet.add(r.JudulUjian || '-');
+                });
+                sortNatural(Object.keys(groups)).forEach(jn => {
+                    const g = groups[jn];
+                    h += buildFolderCardHTML({
+                        title: jn,
+                        subtitle: `${formatKelasTitle(st.kelas)} • ${st.mapel}`,
+                        iconClass: 'fas fa-file-signature text-white',
+                        iconBg: 'background: linear-gradient(135deg, #0e7490, #56c2cf);',
+                        badgesHtml: `<span class="badge bg-light text-dark border">${g.examSet.size} Ujian</span><span class="badge bg-success bg-opacity-10 text-success">${g.items.length} Peserta</span>`,
+                        onClickCode: `navFolder('rekap', 3, '${encodeURIComponent(jn)}')`
+                    });
+                });
+            }
+            h += `</div>`;
+        }
+        $('#content-area').html(h);
+        return;
+    }
+
+    // LEVEL 3 (Isi Folder) atau MODE SEMUA DATA -> Tampilkan Tabel Rekap
+    let uniqueSekolah = [...new Set(scopedData.map(r => r.SekolahSiswa || ''))].filter(Boolean);
+    let uniqueUjian = [...new Set(scopedData.map(r => r.JudulUjian || ''))].filter(Boolean);
+    let uniqueKelas = [...new Set(scopedData.map(r => normalizeKelasSiswa(r.KelasSiswa)))].filter(Boolean).sort();
+
+    h += `<div class="row g-2 mb-3 p-3 bg-white rounded-4 shadow-sm border">
+            <div class="${isFolder ? 'col-md-4' : 'col-md-3'}">
+                <label class="small fw-bold text-muted ms-1">Cari Nama Siswa</label>
+                <input type="text" id="filter-nama" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik nama..." onkeyup="applyFilterRecap()">
+            </div>
+            <div class="${isFolder ? 'col-md-4' : 'col-md-3'}">
+                <label class="small fw-bold text-muted ms-1">Filter Sekolah</label>
+                <select id="filter-sekolah" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
+                    <option value="">Semua Sekolah</option>
+                    ${uniqueSekolah.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+            </div>
+            ${!isFolder ? `
+            <div class="col-md-3">
+                <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
+                <select id="filter-kelas" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
+                    <option value="">Semua Kelas</option>
+                    ${uniqueKelas.map(k => `<option value="${k}">${k}</option>`).join('')}
+                </select>
+            </div>` : ''}
+            <div class="${isFolder ? 'col-md-4' : 'col-md-3'}">
+                <label class="small fw-bold text-muted ms-1">Filter Judul Ujian</label>
+                <select id="filter-ujian" class="form-select bg-light border-0 rounded-pill px-3" onchange="applyFilterRecap()">
+                    <option value="">Semua Ujian</option>
+                    ${uniqueUjian.map(u => `<option value="${u}">${u}</option>`).join('')}
+                </select>
+            </div>
+         </div>
+
+         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-center">
+                        <thead class="table-light">
+                            <tr>
+                                ${isAdmin ? `<th width="50"><input type="checkbox" class="form-check-input" id="check-all-recap" onchange="toggleAllRecap(this)"></th>` : ''}
+                                <th>Waktu Submit</th>
+                                <th class="text-start">Nama Siswa</th>
+                                <th>Kelas &amp; Sekolah</th>
+                                <th>Mapel / Ujian</th>
+                                <th>Nilai</th>
+                                <th>Aksi &amp; Koreksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recap-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+         </div>`;
+
     $('#content-area').html(h);
-    window.currentFilteredData = recapAllData;
-    renderRecapRows(recapAllData);
+    renderRecapRows(scopedData);
 }
 
 function applyFilterRecap() {
-    let nama = $('#filter-nama').val().toLowerCase();
-    let sekolah = $('#filter-sekolah').val();
-    let kelas = $('#filter-kelas').val();
-    let ujian = $('#filter-ujian').val();
-    
-    window.currentFilteredData = recapAllData.filter(r => {
+    let nama = ($('#filter-nama').val() || '').toLowerCase();
+    let sekolah = $('#filter-sekolah').val() || '';
+    let kelas = $('#filter-kelas').length ? ($('#filter-kelas').val() || '') : '';
+    let ujian = $('#filter-ujian').val() || '';
+
+    const baseData = getScopedRecapData();
+    window.currentFilteredData = baseData.filter(r => {
         let matchNama = String(r.NamaSiswa || '').toLowerCase().includes(nama);
-        let matchSekolah = sekolah === "" || r.SekolahSiswa === sekolah;
-        let matchKelas = kelas === "" || r.KelasSiswa === kelas;
-        let matchUjian = ujian === "" || r.JudulUjian === ujian;
+        let matchSekolah = sekolah === '' || r.SekolahSiswa === sekolah;
+        let matchKelas = kelas === '' || normalizeKelasSiswa(r.KelasSiswa) === kelas;
+        let matchUjian = ujian === '' || r.JudulUjian === ujian;
         return matchNama && matchSekolah && matchKelas && matchUjian;
     });
     renderRecapRows(window.currentFilteredData);
 }
 
+function downloadExcelRecap() {
+    if (!window.currentFilteredData || window.currentFilteredData.length === 0) {
+        return Swal.fire('Data Kosong', 'Tidak ada data nilai yang tampil untuk diunduh.', 'info');
+    }
+    const role = String(user.Role).trim().toLowerCase();
+    const st = folderState.rekap;
+    const fKelas = st.mode === 'folder' && st.kelas ? st.kelas : ($('#filter-kelas').val() || 'Semua_Kelas');
+    const fUjian = ($('#filter-ujian').val() || (st.mode === 'folder' && st.jenis ? `${st.mapel || ''}_${st.jenis}` : 'Semua_Ujian'));
+
+    let dataToExport = window.currentFilteredData.map((r, i) => {
+        let nilaiTampil = (role === 'guru' && r.ShowStats !== 'Yes' && r.ShowStats !== 'Aktif') ? 'Menunggu Rilis' : r.TotalNilai;
+        return {
+            "No": i + 1,
+            "Waktu Submit": r.WaktuSubmit,
+            "Nama Siswa": r.NamaSiswa,
+            "Kelas": r.KelasSiswa || '-',
+            "Sekolah": r.SekolahSiswa || SCHOOL_BRAND,
+            "Mapel": r.Mapel,
+            "Jenis Ujian": inferJenisUjian({ JenisUjian: r.JenisUjian, Judul: r.JudulUjian }),
+            "Judul Ujian": r.JudulUjian,
+            "Nilai Akhir": nilaiTampil
+        };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(dataToExport);
+    ws['!cols'] = [{wch:5}, {wch:22}, {wch:32}, {wch:10}, {wch:26}, {wch:18}, {wch:20}, {wch:30}, {wch:12}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap_Nilai");
+    XLSX.writeFile(wb, `Rekap_Nilai_${String(fKelas).replace(/\s+/g,'_')}_${String(fUjian).replace(/\s+/g,'_')}.xlsx`);
+}
+
+function printFilteredRecap() {
+    if (!window.currentFilteredData || window.currentFilteredData.length === 0) {
+        Swal.fire('Data Kosong', 'Tidak ada data nilai yang tampil untuk dicetak.', 'info');
+        return;
+    }
+    const st = folderState.rekap;
+    const fKelas = st.mode === 'folder' && st.kelas ? st.kelas : ($('#filter-kelas').val() || 'Semua Kelas');
+    const fMapel = st.mode === 'folder' && st.mapel ? st.mapel : 'Semua Mapel';
+    const fJenis = st.mode === 'folder' && st.jenis ? ` (${st.jenis})` : '';
+    const fUjian = $('#filter-ujian').val() || `${fMapel}${fJenis}`;
+    let namaPengawas = window.currentFilteredData.length > 0 ? (window.currentFilteredData[0].PembuatNama || user.Nama) : user.Nama;
+    const role = String(user.Role).trim().toLowerCase();
+
+    let content = `<div style="text-align:center; padding-bottom:10px; margin-bottom:20px;">
+        <h3 style="margin:0; color:#153370; text-decoration: underline;">REKAPITULASI HASIL UJIAN</h3>
+        <p style="margin:5px 0;"><strong>Ujian/Mapel:</strong> ${fUjian} | <strong>Kelas:</strong> ${fKelas}</p>
+    </div>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:30px; font-size:14px;" border="1">
+        <thead style="background:#eff6ff;"><tr><th style="padding:8px;">No</th><th style="padding:8px;">Waktu Submit</th><th style="padding:8px;">Nama Siswa</th><th style="padding:8px;">Kelas</th><th style="padding:8px;">Mapel / Judul</th><th style="padding:8px;">Nilai Akhir (Maks 100)</th></tr></thead>
+        <tbody>`;
+
+    window.currentFilteredData.forEach((r, i) => {
+        let nilaiTampil = (role === 'guru' && r.ShowStats !== 'Yes' && r.ShowStats !== 'Aktif') ? '<i style="color:#64748b;">Menunggu Rilis</i>' : r.TotalNilai;
+        content += `<tr><td style="padding:8px; text-align:center;">${i + 1}</td><td style="padding:8px; text-align:center;">${r.WaktuSubmit}</td><td style="padding:8px;">${r.NamaSiswa}</td><td style="padding:8px; text-align:center;">${r.KelasSiswa || '-'}</td><td style="padding:8px;">${r.Mapel} - ${r.JudulUjian}</td><td style="padding:8px; text-align:center; font-weight:bold; color:#153370; font-size:16px;">${nilaiTampil}</td></tr>`;
+    });
+
+    content += `</tbody></table>
+    <div style="text-align:right; margin-top:40px;">
+        <p>Surabaya, ${new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})}</p>
+        <p style="margin-bottom:70px;">Guru Pengampu / Pengawas</p>
+        <p><strong>${namaPengawas}</strong></p>
+    </div>`;
+    downloadHTMLToPDF('Rekap_Nilai_AGIS', content);
+}
+    
 function renderRecapRows(data) {
     const role = String(user.Role).trim().toLowerCase();
     const isAdmin = role === 'admin';
@@ -1403,34 +2048,6 @@ function saveKoreksi() {
     }).adminUpdateResultScore(rid, newTotalScore, payloadDetail);
 }
 
-function downloadExcelRecap() {
-    if(!window.currentFilteredData || window.currentFilteredData.length === 0) { 
-        return Swal.fire('Data Kosong', 'Tidak ada data nilai yang tampil untuk diunduh.', 'info'); 
-    }
-    const role = String(user.Role).trim().toLowerCase();
-    const fUjian = $('#filter-ujian').val() || 'Semua_Ujian'; 
-    const fSekolah = $('#filter-sekolah').val() || 'AGIS_Primary_School';
-    
-    let dataToExport = window.currentFilteredData.map((r, i) => {
-        let nilaiTampil = (role === 'guru' && r.ShowStats !== 'Yes' && r.ShowStats !== 'Aktif') ? 'Menunggu Rilis' : r.TotalNilai;
-        return {
-            "No": i + 1,
-            "Waktu Submit": r.WaktuSubmit,
-            "Nama Siswa": r.NamaSiswa,
-            "Kelas": r.KelasSiswa || '-',
-            "Sekolah": r.SekolahSiswa || SCHOOL_BRAND,
-            "Mapel": r.Mapel,
-            "Judul Ujian": r.JudulUjian,
-            "Nilai Akhir": nilaiTampil
-        };
-    });
-
-    const ws = XLSX.utils.json_to_sheet(dataToExport);
-    ws['!cols'] = [ {wch:5}, {wch:22}, {wch:32}, {wch:10}, {wch:28}, {wch:18}, {wch:32}, {wch:12} ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Rekap_Nilai");
-    XLSX.writeFile(wb, `Rekap_Nilai_${fSekolah}_${fUjian}.xlsx`);
-}
 
 function toggleAllRecap(el) { $('.check-recap').prop('checked', el.checked); toggleBulkDeleteBtn(); }
 function toggleBulkDeleteBtn() {
@@ -1468,34 +2085,6 @@ function delResult(rid) {
             }).adminDeleteResult(rid);
         }
     });
-}
-
-function printFilteredRecap() {
-  if(!window.currentFilteredData || window.currentFilteredData.length === 0) { Swal.fire('Data Kosong', 'Tidak ada data nilai yang tampil untuk dicetak.', 'info'); return; }
-  const fUjian = $('#filter-ujian').val() || 'Semua Ujian'; const fKelas = $('#filter-kelas').val() || 'Semua Kelas';
-  let namaPengawas = window.currentFilteredData.length > 0 ? (window.currentFilteredData[0].PembuatNama || user.Nama) : user.Nama;
-  const role = String(user.Role).trim().toLowerCase();
-  
-  let content = `<div style="text-align:center; padding-bottom:10px; margin-bottom:20px;">
-      <h3 style="margin:0; color:#153370; text-decoration: underline;">REKAPITULASI HASIL UJIAN</h3>
-      <p style="margin:5px 0;"><strong>Ujian/Materi:</strong> ${fUjian} | <strong>Kelas:</strong> ${fKelas}</p>
-  </div>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:30px; font-size:14px;" border="1">
-      <thead style="background:#eff6ff;"><tr><th style="padding:8px;">No</th><th style="padding:8px;">Waktu Submit</th><th style="padding:8px;">Nama Siswa</th><th style="padding:8px;">Kelas</th><th style="padding:8px;">Mapel / Judul</th><th style="padding:8px;">Nilai Akhir (Maks 100)</th></tr></thead>
-      <tbody>`;
-  
-  window.currentFilteredData.forEach((r, i) => { 
-      let nilaiTampil = (role === 'guru' && r.ShowStats !== 'Yes' && r.ShowStats !== 'Aktif') ? '<i style="color:#64748b;">Menunggu Rilis</i>' : r.TotalNilai;
-      content += `<tr><td style="padding:8px; text-align:center;">${i + 1}</td><td style="padding:8px; text-align:center;">${r.WaktuSubmit}</td><td style="padding:8px;">${r.NamaSiswa}</td><td style="padding:8px; text-align:center;">${r.KelasSiswa || '-'}</td><td style="padding:8px;">${r.Mapel} - ${r.JudulUjian}</td><td style="padding:8px; text-align:center; font-weight:bold; color:#153370; font-size:16px;">${nilaiTampil}</td></tr>`; 
-  });
-  
-  content += `</tbody></table>
-  <div style="text-align:right; margin-top:40px;">
-      <p>Surabaya, ${new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})}</p>
-      <p style="margin-bottom:70px;">Guru Pengampu / Pengawas</p>
-      <p><strong>${namaPengawas}</strong></p>
-  </div>`;
-  downloadHTMLToPDF('Rekap_Nilai_AGIS', content);
 }
 
 function printRecap(rid) {
@@ -1763,28 +2352,6 @@ function toggleKontenInput() {
     }
 }
 
-function saveMateri() {
-    const d = {
-        matId: $('#mat-id').val(),
-        judul: $('#mat-judul').val().trim(),
-        mapel: $('#mat-mapel').val().trim(),
-        kelas: $('#mat-kelas').val().trim(),
-        tipe: $('#mat-tipe').val(),
-        konten: $('#mat-konten').val().trim(),
-        userId: user.ID
-    };
-    showLoad(true);
-    google.script.run.withSuccessHandler(res => {
-        showLoad(false);
-        $('#modalMateri').modal('hide');
-        Swal.fire('Sukses', res.msg, 'success');
-        loadPage('admin-materi');
-    }).withFailureHandler(err => {
-        showLoad(false);
-        Swal.fire('Error', err.message, 'error');
-    }).adminSaveMaterial(d);
-}
-
 function hapusMateri(id) {
     Swal.fire({title:'Hapus Materi / Tugas?', icon:'warning', showCancelButton:true, confirmButtonColor: '#d33'}).then(r => {
         if(r.isConfirmed) { google.script.run.withSuccessHandler(()=>loadPage('admin-materi')).adminDeleteMaterial(id); }
@@ -1827,18 +2394,6 @@ function lihatMateri(str) {
         htmlContent = `<div class="p-4 bg-light rounded text-start" style="font-size: 15px;">${konten.replace(/\n/g, '<br>')}</div>`;
         Swal.fire({ title: judul, html: htmlContent, width: '800px', showCloseButton: true, showConfirmButton: false });
     }
-}
-
-function editMateri(str) {
-    const m = JSON.parse(decodeURIComponent(str));
-    $('#mat-id').val(m.MatID || m.matid);
-    $('#mat-judul').val(m.Judul || m.judul);
-    $('#mat-mapel').val(m.Mapel || m.mapel);
-    $('#mat-kelas').val(m.TargetKelas || m.targetkelas);
-    $('#mat-tipe').val(m.Tipe || m.tipe);
-    $('#mat-konten').val(m.Konten || m.konten);
-    toggleKontenInput();
-    $('#modalMateri').modal('show');
 }
 
 function filterAdminMateri() {
@@ -1956,78 +2511,12 @@ function renderContent(page) {
         h += '</div>';
     }
     else if (page === 'admin-materi') {
-        let mats = gData.materials || [];
-        let uniqueKelasMat = [...new Set(mats.map(m => m.TargetKelas || m.targetkelas || ''))].filter(Boolean).sort();
-        let uniqueJudulMat = [...new Set(mats.map(m => m.Judul || m.judul || ''))].filter(Boolean).sort();
-
-        h += `<div class="d-flex justify-content-between mb-3 flex-wrap gap-2 align-items-center">
-                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-book me-2 text-info"></i>Modul, Materi &amp; Link Tugas Eksternal</h5>
-                <button class="btn btn-navy rounded-pill px-4 shadow-sm fw-bold" onclick="$('#modalMateri').modal('show'); $('#frm-materi')[0].reset(); $('#mat-id').val(''); toggleKontenInput();"><i class="fas fa-plus me-2"></i> Tambah Materi / Link Tugas</button>
-              </div>
-              <div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
-                <div class="col-md-6">
-                    <label class="small fw-bold text-muted ms-1">Cari Nama Modul / Tugas</label>
-                    <input type="text" id="filter-nama-materi" list="list-rekom-materi" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik judul modul atau mapel..." oninput="filterAdminMateri()">
-                    <datalist id="list-rekom-materi">${uniqueJudulMat.map(j => `<option value="${j}">`).join('')}</datalist>
-                </div>
-                <div class="col-md-6">
-                    <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
-                    <input type="text" id="filter-kelas-materi" list="list-rekom-kelas-materi" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Pilih atau ketik kelas..." oninput="filterAdminMateri()">
-                    <datalist id="list-rekom-kelas-materi">${uniqueKelasMat.map(k => `<option value="${k}">`).join('')}</datalist>
-                </div>
-              </div>
-              <div class="row g-4" id="admin-materi-list">`;
-        if(mats.length === 0) h += `<div class="col-12"><div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada materi atau link tugas diunggah.</div></div>`;
-        else {
-            mats.forEach(m => {
-                let mId = m.MatID || m.matid; let mJudul = m.Judul || m.judul || ''; let mMapel = m.Mapel || m.mapel || ''; let mKelas = m.TargetKelas || m.targetkelas || ''; let mTipe = m.Tipe || m.tipe || '';
-                let icon = mTipe === 'pdf' ? 'fa-file-pdf text-danger' : (mTipe === 'youtube' ? 'fa-youtube text-danger' : (mTipe === 'link_tugas' ? 'fa-external-link-alt text-info' : 'fa-file-alt text-primary'));
-                let labelTipe = mTipe === 'link_tugas' ? 'LINK TUGAS EKSTERNAL' : String(mTipe).toUpperCase();
-                h += `<div class="col-md-6 col-lg-4 materi-card" data-judul="${mJudul.toLowerCase()} ${mMapel.toLowerCase()}" data-kelas="${mKelas.toLowerCase()}">
-                    <div class="card h-100 shadow-sm border-0 rounded-4 p-4">
-                        <span class="badge bg-light text-navy border mb-3 w-auto align-self-start px-3 py-2 rounded-pill">${mMapel} | Kls ${mKelas}</span>
-                        <h5 class="fw-bold mb-2">${mJudul}</h5>
-                        <p class="small text-muted mb-4"><i class="fas ${icon} me-1"></i> Tipe: ${labelTipe}</p>
-                        <div class="mt-auto d-flex gap-2">
-                            <button class="btn btn-navy flex-fill rounded-pill fw-bold shadow-sm" onclick="lihatMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-eye"></i> Buka</button>
-                            <button class="btn btn-info flex-fill rounded-pill fw-bold shadow-sm text-white" onclick="editMateri('${encodeURIComponent(JSON.stringify(m))}')"><i class="fas fa-edit"></i> Edit</button>
-                            <button class="btn btn-outline-danger rounded-circle px-2 shadow-sm" onclick="hapusMateri('${mId}')"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>`;
-            });
-        }
-        h += `</div>`;
+        renderAdminMateriView();
+        return;
     }
     else if (page === 'admin-ujian') {
-        let exs = gData.exams || [];
-        let uniqueKelasEx = [...new Set(exs.map(e => e.TargetKelas || e.targetkelas || ''))].filter(Boolean).sort();
-        let uniqueJudulEx = [...new Set(exs.map(e => e.Judul || e.judul || ''))].filter(Boolean).sort();
-
-        h += `<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-                <h5 class="fw-bold text-navy mb-0"><i class="fas fa-folder-open me-2 text-info"></i>Daftar Bank Soal &amp; Jadwal Ujian</h5>
-                <button class="btn btn-navy shadow-sm px-4 py-2 rounded-pill fw-bold" onclick="openExamModal()"><i class="fas fa-plus me-2"></i>Buat Evaluasi / Ujian Baru</button>
-              </div>
-              <div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
-                <div class="col-md-6">
-                    <label class="small fw-bold text-muted ms-1">Cari Nama Ujian</label>
-                    <input type="text" id="filter-nama-ujian" list="list-rekom-ujian" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik nama ujian atau mapel..." oninput="filterAdminUjian()">
-                    <datalist id="list-rekom-ujian">${uniqueJudulEx.map(j => `<option value="${j}">`).join('')}</datalist>
-                </div>
-                <div class="col-md-6">
-                    <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
-                    <input type="text" id="filter-kelas-ujian" list="list-rekom-kelas-ujian" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Pilih atau ketik kelas..." oninput="filterAdminUjian()">
-                    <datalist id="list-rekom-kelas-ujian">${uniqueKelasEx.map(k => `<option value="${k}">`).join('')}</datalist>
-                </div>
-              </div>
-              <div class="row g-4" id="admin-ujian-list">`;
-        if(exs.length === 0) h += `<div class="col-12"><div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada ujian yang dibuat.</div></div>`;
-        exs.forEach(e => {
-            let safeE = { ExamID: e.ExamID || e.examid, Judul: e.Judul || e.judul || '', Mapel: e.Mapel || e.mapel || '', TargetKelas: e.TargetKelas || e.targetkelas || '', Durasi: e.Durasi || e.durasi, Token: e.Token || e.token, StartDate: e.StartDate || e.startdate, EndDate: e.EndDate || e.enddate, Limit: e.LimitTries || e.limittries, ShowStats: e.ShowStats || e.showstats, RandomQ: e.RandomQ || e.randomq, AllowDownloadQ: e.AllowDownloadQ || e.allowdownloadq, AllowDownloadR: e.AllowDownloadR || e.allowdownloadr };
-            let actionButtons = `<button class="btn btn-sm btn-outline-dark flex-fill rounded-pill fw-bold" onclick="openExamModal('${encodeURIComponent(JSON.stringify(safeE)).replace(/'/g, "%27")}')"><i class="fas fa-cog"></i> Edit</button> <button class="btn btn-sm btn-navy flex-fill rounded-pill fw-bold" onclick="manageQ('${safeE.ExamID}')"><i class="fas fa-list"></i> Buat Soal</button> <button class="btn btn-sm btn-danger rounded-circle px-2" onclick="delExam('${safeE.ExamID}')"><i class="fas fa-trash"></i></button>`;
-            h += `<div class="col-md-6 col-xl-4 ujian-card" data-judul="${safeE.Judul.toLowerCase()} ${safeE.Mapel.toLowerCase()}" data-kelas="${String(safeE.TargetKelas).toLowerCase()}"><div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><span class="badge bg-navy px-3 py-2 rounded-pill shadow-sm">${safeE.Mapel}</span><small class="text-muted font-monospace">${safeE.ExamID}</small></div><h5 class="fw-bold text-dark mb-1">${safeE.Judul}</h5><p class="small text-muted mb-4"><i class="fas fa-clock me-1"></i> ${safeE.Durasi} Menit | Kls: ${safeE.TargetKelas}</p><div class="d-flex gap-2 mt-auto">${actionButtons}</div></div></div></div>`;
-        });
-        h += '</div>';
+        renderAdminUjianView();
+        return;
     }
     else if (page === 'siswa-ujian') {
         h += `<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="fw-bold text-navy"><i class="fas fa-history me-2 text-info"></i>Riwayat Hasil &amp; Tugas Anda</h5></div>`;
@@ -2156,17 +2645,226 @@ function openMapelFolder(mapelName) {
 // ======================================================
 // MANAJEMEN JADWAL UJIAN & EDITOR BANK SOAL
 // ======================================================
+function renderUjianCardHTML(e) {
+    let safeE = {
+        ExamID: e.ExamID || e.examid,
+        Judul: e.Judul || e.judul || '',
+        Mapel: e.Mapel || e.mapel || '',
+        JenisUjian: e.JenisUjian || e.jenisujian || inferJenisUjian(e),
+        TargetKelas: e.TargetKelas || e.targetkelas || '',
+        Durasi: e.Durasi || e.durasi,
+        Token: e.Token || e.token,
+        StartDate: e.StartDate || e.startdate,
+        EndDate: e.EndDate || e.enddate,
+        Limit: e.LimitTries || e.limittries,
+        ShowStats: e.ShowStats || e.showstats,
+        RandomQ: e.RandomQ || e.randomq,
+        AllowDownloadQ: e.AllowDownloadQ || e.allowdownloadq,
+        AllowDownloadR: e.AllowDownloadR || e.allowdownloadr
+    };
+    let actionButtons = `<button class="btn btn-sm btn-outline-dark flex-fill rounded-pill fw-bold" onclick="openExamModal('${encodeURIComponent(JSON.stringify(safeE)).replace(/'/g, "%27")}')"><i class="fas fa-cog"></i> Edit</button>
+                         <button class="btn btn-sm btn-navy flex-fill rounded-pill fw-bold" onclick="manageQ('${safeE.ExamID}')"><i class="fas fa-list"></i> Buat Soal</button>
+                         <button class="btn btn-sm btn-danger rounded-circle px-2" onclick="delExam('${safeE.ExamID}')"><i class="fas fa-trash"></i></button>`;
+
+    return `<div class="col-md-6 col-xl-4 ujian-card" data-judul="${safeE.Judul.toLowerCase()} ${safeE.Mapel.toLowerCase()} ${safeE.JenisUjian.toLowerCase()}" data-kelas="${String(safeE.TargetKelas).toLowerCase()}">
+        <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-navy px-3 py-2 rounded-pill shadow-sm">${safeE.Mapel}</span>
+                        <span class="badge bg-info bg-opacity-25 text-navy px-3 py-2 rounded-pill">${safeE.JenisUjian}</span>
+                    </div>
+                    <small class="text-muted font-monospace">${safeE.ExamID}</small>
+                </div>
+                <h5 class="fw-bold text-dark mb-1 mt-2">${safeE.Judul}</h5>
+                <p class="small text-muted mb-4"><i class="fas fa-clock me-1"></i> ${safeE.Durasi} Menit | Kls: ${safeE.TargetKelas}</p>
+                <div class="d-flex gap-2 mt-auto">${actionButtons}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderAdminUjianView() {
+    const st = folderState.ujian;
+    const isFolder = st.mode === 'folder';
+    const exs = gData.exams || [];
+    let uniqueKelasEx = [...new Set(exs.map(e => e.TargetKelas || e.targetkelas || ''))].filter(Boolean).sort();
+    let uniqueJudulEx = [...new Set(exs.map(e => e.Judul || e.judul || ''))].filter(Boolean).sort();
+
+    let h = `<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h5 class="fw-bold text-navy mb-0"><i class="fas fa-folder-open me-2 text-info"></i>Daftar Bank Soal &amp; Jadwal Ujian</h5>
+                    <div class="btn-group btn-group-sm shadow-sm rounded-pill overflow-hidden">
+                        <button class="btn ${isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('ujian', 'folder')"><i class="fas fa-folder me-1"></i> Folder</button>
+                        <button class="btn ${!isFolder ? 'btn-navy fw-bold' : 'btn-outline-primary'}" onclick="setFolderMode('ujian', 'flat')"><i class="fas fa-th-large me-1"></i> Semua</button>
+                    </div>
+                </div>
+                <button class="btn btn-navy shadow-sm px-4 py-2 rounded-pill fw-bold" onclick="openExamModal()"><i class="fas fa-plus me-2"></i>Buat Evaluasi / Ujian Baru</button>
+              </div>`;
+
+    if (isFolder) {
+        h += buildBreadcrumbHTML('ujian', 'Jenis Ujian');
+        h += `<div class="mb-3">
+                <input type="text" id="folder-search-ujian" class="form-control bg-white border rounded-pill px-4 shadow-sm" value="${st.search || ''}" placeholder="Cari cepat judul ujian, mapel, atau jenis ujian di folder ini..." oninput="folderState.ujian.search = this.value; renderAdminUjianBody();">
+              </div>
+              <div id="ujian-folder-body"></div>`;
+        $('#content-area').html(h);
+        renderAdminUjianBody();
+    } else {
+        h += `<div class="row g-2 mb-4 p-3 bg-white rounded-4 shadow-sm border">
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted ms-1">Cari Nama Ujian</label>
+                    <input type="text" id="filter-nama-ujian" list="list-rekom-ujian" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Ketik nama ujian atau mapel..." oninput="filterAdminUjian()">
+                    <datalist id="list-rekom-ujian">${uniqueJudulEx.map(j => `<option value="${j}">`).join('')}</datalist>
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold text-muted ms-1">Filter Kelas</label>
+                    <input type="text" id="filter-kelas-ujian" list="list-rekom-kelas-ujian" class="form-control bg-light border-0 rounded-pill px-3" placeholder="Pilih atau ketik kelas..." oninput="filterAdminUjian()">
+                    <datalist id="list-rekom-kelas-ujian">${uniqueKelasEx.map(k => `<option value="${k}">`).join('')}</datalist>
+                </div>
+              </div>
+              <div class="row g-4" id="admin-ujian-list">
+                ${exs.length === 0 ? `<div class="col-12"><div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada ujian yang dibuat.</div></div>` : exs.map(renderUjianCardHTML).join('')}
+              </div>`;
+        $('#content-area').html(h);
+    }
+}
+
+function renderAdminUjianBody() {
+    const st = folderState.ujian;
+    const exs = gData.exams || [];
+    const q = (st.search || '').toLowerCase().trim();
+
+    const scoped = exs.filter(e => {
+        const klsList = splitTargetKelas(e.TargetKelas || e.targetkelas);
+        const mp = String(e.Mapel || e.mapel || 'Lainnya').trim();
+        const jn = inferJenisUjian(e);
+        if (st.kelas && !klsList.includes(st.kelas)) return false;
+        if (st.mapel && mp !== st.mapel) return false;
+        if (st.jenis && jn !== st.jenis) return false;
+        return true;
+    });
+
+    if (q) {
+        const matched = scoped.filter(e => {
+            const hay = `${e.Judul || e.judul || ''} ${e.Mapel || e.mapel || ''} ${e.TargetKelas || e.targetkelas || ''} ${inferJenisUjian(e)}`.toLowerCase();
+            return hay.includes(q);
+        });
+        const html = matched.length
+            ? `<div class="row g-4">${matched.map(renderUjianCardHTML).join('')}</div>`
+            : `<div class="alert alert-light border text-center py-4 rounded-4 text-muted">Tidak ada ujian yang cocok dengan pencarian "<b>${st.search}</b>".</div>`;
+        $('#ujian-folder-body').html(html);
+        return;
+    }
+
+    if (!scoped.length) {
+        $('#ujian-folder-body').html(`<div class="alert alert-light border text-center py-5 rounded-4 shadow-sm text-muted">Belum ada jadwal ujian di folder ini. Klik tombol <b>Buat Evaluasi / Ujian Baru</b> di atas.</div>`);
+        return;
+    }
+
+    if (st.kelas && st.mapel && st.jenis) {
+        $('#ujian-folder-body').html(`<div class="row g-4">${scoped.map(renderUjianCardHTML).join('')}</div>`);
+        return;
+    }
+
+    let html = `<div class="row g-3">`;
+    if (!st.kelas) {
+        // LEVEL 0: FOLDER KELAS
+        const groups = {};
+        scoped.forEach(e => {
+            splitTargetKelas(e.TargetKelas || e.targetkelas).forEach(kls => {
+                if (!groups[kls]) groups[kls] = { items: [], mapels: new Set() };
+                groups[kls].items.push(e);
+                groups[kls].mapels.add(String(e.Mapel || e.mapel || 'Lainnya').trim());
+            });
+        });
+        sortNatural(Object.keys(groups)).forEach(kls => {
+            const g = groups[kls];
+            html += buildFolderCardHTML({
+                title: formatKelasTitle(kls),
+                subtitle: 'Folder Kelas',
+                iconClass: 'fas fa-folder text-white',
+                iconBg: 'background: linear-gradient(135deg, #153370, #1d4ed8);',
+                badgesHtml: `<span class="badge bg-light text-navy border">${g.mapels.size} Mapel</span><span class="badge bg-info bg-opacity-25 text-navy">${g.items.length} Ujian</span>`,
+                onClickCode: `navFolder('ujian', 1, '${encodeURIComponent(kls)}')`
+            });
+        });
+    } else if (!st.mapel) {
+        // LEVEL 1: FOLDER MAPEL
+        const groups = {};
+        scoped.forEach(e => {
+            const mp = String(e.Mapel || e.mapel || 'Lainnya').trim();
+            if (!groups[mp]) groups[mp] = { items: [], jenisSet: new Set() };
+            groups[mp].items.push(e);
+            groups[mp].jenisSet.add(inferJenisUjian(e));
+        });
+        sortNatural(Object.keys(groups)).forEach(mp => {
+            const g = groups[mp];
+            html += buildFolderCardHTML({
+                title: mp,
+                subtitle: formatKelasTitle(st.kelas),
+                iconClass: 'fas fa-book text-white',
+                iconBg: 'background: linear-gradient(135deg, #0284c7, #38bdf8);',
+                badgesHtml: `<span class="badge bg-light text-primary border">${g.jenisSet.size} Jenis Ujian</span><span class="badge bg-primary bg-opacity-10 text-primary">${g.items.length} Paket</span>`,
+                onClickCode: `navFolder('ujian', 2, '${encodeURIComponent(mp)}')`
+            });
+        });
+    } else {
+        // LEVEL 2: FOLDER JENIS UJIAN
+        const groups = {};
+        scoped.forEach(e => {
+            const jn = inferJenisUjian(e);
+            if (!groups[jn]) groups[jn] = [];
+            groups[jn].push(e);
+        });
+        sortNatural(Object.keys(groups)).forEach(jn => {
+            html += buildFolderCardHTML({
+                title: jn,
+                subtitle: `${formatKelasTitle(st.kelas)} • ${st.mapel}`,
+                iconClass: 'fas fa-clipboard-list text-white',
+                iconBg: 'background: linear-gradient(135deg, #0e7490, #56c2cf);',
+                badgesHtml: `<span class="badge bg-light text-dark border">${groups[jn].length} Paket Ujian</span>`,
+                onClickCode: `navFolder('ujian', 3, '${encodeURIComponent(jn)}')`
+            });
+        });
+    }
+    html += `</div>`;
+    $('#ujian-folder-body').html(html);
+}
+
 function openExamModal(str) {
-  $('#modalExam').modal('show'); let d = null;
-  if(str) {
-    d = JSON.parse(decodeURIComponent(str));
-    $('#ex-id').val(d.ExamID); $('#ex-judul').val(d.Judul); $('#ex-mapel').val(d.Mapel); $('#ex-durasi').val(d.Durasi);
-    $('#ex-limit').val(d.Limit); $('#ex-start').val(d.StartDate.replace(' ','T')); $('#ex-end').val(d.EndDate.replace(' ','T'));
-    $('#ex-token').val(d.Token || ''); $('#ex-randomQ').prop('checked', d.RandomQ === 'Yes'); $('#ex-showStats').prop('checked', d.ShowStats === 'Yes');
-    $('#ex-dlSoal').prop('checked', d.AllowDownloadQ === 'Yes'); $('#ex-dlHasil').prop('checked', d.AllowDownloadR === 'Yes');
-  } else { $('#modalExam form')[0].reset(); $('#ex-id').val(''); $('#ex-token').val(''); }
-  let valKelas = d ? d.TargetKelas : '';
-  $('#kelas-container').html(`<input type="text" name="targetKelas" id="ex-kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" value="${valKelas}" required>`);
+    $('#modalExam').modal('show');
+    let d = null;
+    if (str) {
+        d = JSON.parse(decodeURIComponent(str));
+        $('#ex-id').val(d.ExamID);
+        $('#ex-judul').val(d.Judul);
+        $('#ex-mapel').val(d.Mapel);
+        $('#ex-jenis').val(d.JenisUjian || '');
+        $('#ex-durasi').val(d.Durasi);
+        $('#ex-limit').val(d.Limit);
+        $('#ex-start').val((d.StartDate || '').replace(' ', 'T'));
+        $('#ex-end').val((d.EndDate || '').replace(' ', 'T'));
+        $('#ex-token').val(d.Token || '');
+        $('#ex-randomQ').prop('checked', d.RandomQ === 'Yes');
+        $('#ex-showStats').prop('checked', d.ShowStats === 'Yes');
+        $('#ex-dlSoal').prop('checked', d.AllowDownloadQ === 'Yes');
+        $('#ex-dlHasil').prop('checked', d.AllowDownloadR === 'Yes');
+    } else {
+        $('#modalExam form')[0].reset();
+        $('#ex-id').val('');
+        $('#ex-token').val('');
+        if (folderState.ujian.mode === 'folder') {
+            if (folderState.ujian.mapel) $('#ex-mapel').val(folderState.ujian.mapel);
+            if (folderState.ujian.jenis && folderState.ujian.jenis !== 'Ujian Umum') $('#ex-jenis').val(folderState.ujian.jenis);
+        }
+    }
+    let valKelas = d
+        ? d.TargetKelas
+        : (folderState.ujian.mode === 'folder' && folderState.ujian.kelas
+            ? (folderState.ujian.kelas === 'Semua Kelas (All)' ? 'All' : folderState.ujian.kelas)
+            : '');
+    $('#kelas-container').html(`<input type="text" name="targetKelas" id="ex-kelas" class="form-control" placeholder="Contoh: 5A, 5B, atau All" value="${valKelas}" required>`);
 }
 
 function saveExam() {
